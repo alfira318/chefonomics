@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        // Manggil AdminSeeder di atas
+        // Manggil AdminSeeder & MasterDataSeeder
         $this->call([
             AdminSeeder::class,
+            MasterDataSeeder::class,
         ]);
     }
 }

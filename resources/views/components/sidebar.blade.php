@@ -5,11 +5,11 @@
             NAVIGASi SISWA
         </div>
         <nav class="space-y-1">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 bg-[#1E372C] text-white text-xs font-medium rounded-xl shadow-xs">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl transition {{ request()->routeIs('dashboard') ? 'bg-[#1E372C] text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100 hover:text-slate-900' }}">
                 <i class="fa-solid fa-chart-pie text-xs"></i>
                 Dashboard & Resep Saya
             </a>
-           <a href="{{ route('resep') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl transition {{ request()->routeIs('resep') ? 'bg-[#1E372C] text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100 hover:text-slate-900' }}">
+           <a href="{{ route('resep') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl transition {{ request()->routeIs('resep*') ? 'bg-[#1E372C] text-white shadow-xs' : 'text-gray-600 hover:bg-gray-100 hover:text-slate-900' }}">
                 <i class="fa-solid fa-circle-plus text-xs"></i>
                 Buat Resep Baru
             </a>
