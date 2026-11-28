@@ -41,21 +41,19 @@
                 </button>
             </form>
 
-            <!-- Edit -->
-            <a href="{{ route('resep.edit', $resep->id) }}" class="px-3.5 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-xs">
-                <i class="fa-regular fa-pen-to-square text-gray-500"></i>
-                <span>Edit Resep</span>
-            </a>
+            @if($resep->user_id === auth()->id() || (auth()->check() && auth()->user()->isAdmin()))
+                <!-- Edit -->
+                <a href="{{ route('resep.edit', $resep->id) }}" class="px-3.5 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-xs">
+                    <i class="fa-regular fa-pen-to-square text-gray-500"></i>
+                    <span>Edit Resep</span>
+                </a>
 
-            <!-- Hapus -->
-            <form action="{{ route('resep.destroy', $resep->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus resep \'{{ addslashes($resep->judul_resep) }}\'? Seluruh data bahan dan instruksi akan ikut terhapus.')">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-xs">
+                <!-- Hapus -->
+                <button type="button" onclick="openDeleteRecipeModal({{ $resep->id }}, '{{ addslashes($resep->judul_resep) }}')" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-xs cursor-pointer">
                     <i class="fa-regular fa-trash-can"></i>
                     <span>Hapus</span>
                 </button>
-            </form>
+            @endif
         </div>
     </div>
 
@@ -281,5 +279,80 @@
     @endif
 
 </div>
+
+<!-- ========================================== -->
+<!-- MODAL: KONFIRMASI HAPUS RESEP             -->
+<!-- ========================================== -->
+<div id="deleteRecipeModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 hidden transition-opacity" role="dialog" aria-modal="true" aria-labelledby="deleteRecipeModalTitle">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-200">
+        
+        <div class="p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-xl border border-rose-100">
+                <i class="fa-regular fa-trash-can"></i>
+            </div>
+
+            <div>
+                <h3 id="deleteRecipeModalTitle" class="text-base font-bold text-slate-900">Konfirmasi Hapus Resep</h3>
+                <p class="text-xs text-gray-500 mt-2 leading-relaxed">
+                    Apakah Anda yakin ingin menghapus resep masakan <strong id="delete_recipe_name" class="text-slate-900 font-semibold"></strong>?
+                </p>
+                <p class="text-[11px] text-rose-600 font-medium mt-1">
+                    Resep yang sudah dihapus tidak dapat dipulihkan kembali dan seluruh data bahan serta instruksi akan ikut terhapus.
+                </p>
+            </div>
+
+            <form id="deleteRecipeForm" method="POST" action="" class="pt-2 flex items-center justify-center gap-2.5">
+                @csrf
+                @method('DELETE')
+                <button type="button" onclick="closeDeleteRecipeModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-xs transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                    <span>Hapus Resep</span>
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
 @endsection
+
+@push('scripts')
+<script>
+    function openDeleteRecipeModal(recipeId, recipeTitle) {
+        const modal = document.getElementById('deleteRecipeModal');
+        const form = document.getElementById('deleteRecipeForm');
+        const nameSpan = document.getElementById('delete_recipe_name');
+
+        if (form && nameSpan && modal) {
+            form.action = '{{ url("/resep") }}/' + recipeId;
+            nameSpan.textContent = '"' + recipeTitle + '"';
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function closeDeleteRecipeModal() {
+        const modal = document.getElementById('deleteRecipeModal');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    // Tutup modal jika tombol Escape ditekan
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeDeleteRecipeModal();
+        }
+    });
+
+    // Tutup modal jika klik di area luar box modal
+    document.getElementById('deleteRecipeModal')?.addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeDeleteRecipeModal();
+        }
+    });
+</script>
+@endpush
 

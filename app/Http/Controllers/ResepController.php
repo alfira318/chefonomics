@@ -10,6 +10,7 @@ use App\Models\Resep;
 use App\Models\Satuan;
 use App\Services\ResepCalculator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -51,9 +52,9 @@ class ResepController extends Controller
         $kategoriResep = KategoriResep::all();
         $satuanList = Satuan::all();
         
-        // Ambil semua bahan baku aktif yang berstatus approved
+        // Ambil semua bahan baku aktif yang berstatus approved / aktif
         $bahanBakuList = BahanBaku::with('satuan')
-            ->where('status', 'approved')
+            ->whereIn('status', ['approved', 'aktif'])
             ->orderBy('nama_bahan', 'asc')
             ->get()
             ->map(function ($bahan) {
@@ -168,13 +169,23 @@ class ResepController extends Controller
      */
     public function edit(Resep $resep)
     {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        // Keamanan: Siswa hanya dapat mengubah resep miliknya sendiri, Admin dapat mengelola semua resep
+        if ($resep->user_id !== $user->id && !$user->isAdmin()) {
+            return redirect()->route('dashboard')->with('error', 'Akses ditolak! Anda hanya dapat mengubah resep masakan buatan Anda sendiri.');
+        }
+
         $resep->load(['detailResep.bahan.satuan', 'detailResep.satuan', 'instruksi']);
 
         $kategoriResep = KategoriResep::all();
         $satuanList = Satuan::all();
         
         $bahanBakuList = BahanBaku::with('satuan')
-            ->where('status', 'approved')
+            ->whereIn('status', ['approved', 'aktif'])
             ->orderBy('nama_bahan', 'asc')
             ->get()
             ->map(function ($bahan) {
@@ -225,6 +236,16 @@ class ResepController extends Controller
      */
     public function update(Request $request, Resep $resep)
     {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        // Keamanan: Siswa hanya dapat mengubah resep miliknya sendiri, Admin dapat mengelola semua resep
+        if ($resep->user_id !== $user->id && !$user->isAdmin()) {
+            return redirect()->route('dashboard')->with('error', 'Akses ditolak! Anda hanya dapat mengubah resep masakan buatan Anda sendiri.');
+        }
+
         $validated = $this->validateResep($request, true);
 
         DB::beginTransaction();
@@ -291,6 +312,16 @@ class ResepController extends Controller
      */
     public function destroy(Resep $resep)
     {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        // Keamanan: Siswa hanya dapat menghapus resep miliknya sendiri, Admin dapat mengelola semua resep
+        if ($resep->user_id !== $user->id && !$user->isAdmin()) {
+            return redirect()->route('dashboard')->with('error', 'Akses ditolak! Anda hanya dapat menghapus resep masakan buatan Anda sendiri.');
+        }
+
         try {
             DB::beginTransaction();
 
@@ -302,7 +333,21 @@ class ResepController extends Controller
                 @unlink(public_path($foto));
             }
 
-            // Hapus resep (cascade onDelete akan menghapus detail, instruksi, favorit, penilaian)
+            // Bersihkan data produksi dan relasi turunannya jika ada
+            $productionIds = $resep->productions()->pluck('id');
+            if ($productionIds->isNotEmpty()) {
+                DB::table('production_distributions')->whereIn('production_id', $productionIds)->delete();
+                DB::table('production_expenses')->whereIn('production_id', $productionIds)->delete();
+                DB::table('productions')->whereIn('id', $productionIds)->delete();
+            }
+
+            // Bersihkan relasi resep lainnya secara eksplisit untuk menjaga integritas database
+            $resep->detailResep()->delete();
+            $resep->instruksi()->delete();
+            $resep->favorits()->delete();
+            $resep->penilaians()->delete();
+
+            // Hapus resep (cascade onDelete juga menjamin tidak ada data tertinggal)
             $resep->delete();
 
             DB::commit();

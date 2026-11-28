@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'isLoggedIn' => \App\Http\Middleware\IsLoggedIn::class,
             'isGuest'    => \App\Http\Middleware\IsGuest::class,
             'isSiswa'    => \App\Http\Middleware\IsSiswa::class,
+            'isGuru'     => \App\Http\Middleware\IsGuru::class,
             'isAdmin'    => \App\Http\Middleware\IsAdmin::class,
         ]);
     })

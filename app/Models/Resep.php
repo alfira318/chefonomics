@@ -60,6 +60,11 @@ class Resep extends Model
         return $this->hasMany(PenilaianResep::class, 'resep_id');
     }
 
+    public function productions()
+    {
+        return $this->hasMany(Production::class, 'resep_id');
+    }
+
     public function isFavoritedBy($userId): bool
     {
         if (!$userId) return false;

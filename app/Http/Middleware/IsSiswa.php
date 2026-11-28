@@ -8,14 +8,20 @@ use Illuminate\Support\Facades\Auth;
 
 class IsSiswa
 {
+    /**
+     * Handle an incoming request.
+     * Hanya izinkan akses untuk Siswa.
+     */
     public function handle(Request $request, Closure $next)
     {
-        // Cek apakah user login DAN rolenya adalah siswa
-        if (Auth::check() && Auth::user()->role === 'siswa') {
+        if (Auth::check() && strtolower(Auth::user()->role ?? '') === 'siswa') {
             return $next($request);
         }
 
-        // Jika guru nekat masuk, tendang ke dashboard admin
-        return redirect()->route('admin.dashboard')->with('error', 'Akses khusus Siswa!');
+        if (Auth::check() && strtolower(Auth::user()->role ?? '') === 'admin') {
+            return redirect()->route('admin.dashboard')->with('error', 'Halaman ini khusus untuk Siswa.');
+        }
+
+        return redirect()->route('guru.dashboard')->with('error', 'Halaman ini khusus untuk Siswa.');
     }
 }

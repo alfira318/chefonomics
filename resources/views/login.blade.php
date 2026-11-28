@@ -1,88 +1,68 @@
 @extends('layout.auth')
 
-@section('title', 'Masuk - Chefonomic')
+@section('title', 'Masuk - Chefonomics')
 
 @section('content')
-<div class="max-w-4xl w-full bg-white rounded-3xl shadow-sm border border-gray-200/80 p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 my-auto">
+<div class="auth-card-enter max-w-4xl w-full bg-white rounded-3xl shadow-[0_20px_50px_-15px_rgba(15,23,42,0.08)] border border-slate-200/80 p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 my-auto">
     
     <!-- Kolom Kiri: Foto Dapur & Branding -->
-    <div class="lg:col-span-5 relative rounded-2xl overflow-hidden min-h-[220px] lg:min-h-full flex flex-col justify-end p-5 lg:p-6 text-white bg-slate-900 shadow-inner">
+    <div class="lg:col-span-5 relative rounded-2xl overflow-hidden min-h-[220px] lg:min-h-[460px] flex flex-col justify-end p-6 text-white bg-slate-900">
         <img src="{{ asset('images/foto.jpeg') }}" 
              onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=1000&auto=format&fit=crop'"
              alt="Praktikum Siswa Kuliner" 
-             class="absolute inset-0 w-full h-full object-cover">
+             class="absolute inset-0 w-full h-full object-cover scale-105">
         
         <!-- Gradient Overlay -->
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0D1B15]/95 via-[#1E372C]/55 to-transparent"></div>
 
         <!-- Branding & Quote -->
-        <div class="relative z-10 space-y-2">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-md text-[11px] font-semibold text-white/95">
+        <div class="relative z-10 space-y-2.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-white">
                 <i class="fa-solid fa-mortar-pestle text-[10px]"></i>
                 Chefonomics Studio
             </span>
-            <h2 class="text-lg lg:text-xl font-bold leading-snug text-white tracking-tight">
+            <h2 class="text-lg lg:text-xl font-extrabold leading-snug text-white tracking-tight">
                 Standar Biaya & Formula HPP Resep Praktikum
             </h2>
             <p class="text-xs text-white/80 leading-relaxed hidden sm:block">
-                Kalkulasi bahan baku akurat, kontrol porsi, dan efisiensi dapur dalam satu platform terpadu.
+                Kalkulasi bahan baku akurat, kontrol porsi, dan manajemen praktikum kuliner dalam satu platform terpadu.
             </p>
         </div>
     </div>
 
     <!-- Kolom Kanan: Form Login -->
-    <div class="lg:col-span-7 flex flex-col justify-center px-1 sm:px-2 md:px-3">
+    <div class="lg:col-span-7 flex flex-col justify-center px-1 sm:px-3 md:px-4 py-2">
         
         <!-- Title & Subtitle -->
-        <div class="mb-5">
-            <div class="flex items-center gap-2 mb-2">
-                <span class="text-[10px] font-semibold px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200/80 rounded-md">
-                    ● Portal Masuk Siswa
+        <div class="mb-6">
+            <div class="flex items-center gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-emerald-50 text-[#1E372C] border border-emerald-200/80 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Portal Masuk Akademi
                 </span>
             </div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Selamat Datang Kembali</h1>
-            <p class="text-xs text-gray-500 mt-1">Masuk untuk mengelola resep & kalkulasi HPP Anda.</p>
+            <h1 class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight">Selamat Datang Kembali</h1>
+            <p class="text-xs text-slate-500 mt-1.5">Masuk untuk mengelola resep, kalkulasi HPP, dan aktivitas praktikum Anda.</p>
         </div>
 
-        <!-- TABLER UI ALERT (SUCCESS & ERROR) -->
+        <!-- ALERT SUCCESS -->
         @if (Session::get('success'))
-            <div class="alert alert-important alert-success alert-dismissible mb-4 text-xs" role="alert">
-                <div class="d-flex align-items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="20" height="20"
-                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                        <path d="M5 12l5 5l10 -10"></path>
-                    </svg>
-                    <div>{{ Session::get('success') }}</div>
+            <div class="mb-4 p-3.5 bg-emerald-50/80 border border-emerald-200 rounded-2xl flex items-start justify-between gap-3 text-emerald-800 text-xs">
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-sm"></i>
+                    <span class="font-medium leading-relaxed">{{ Session::get('success') }}</span>
                 </div>
-                <a class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="close"></a>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 font-bold text-sm leading-none cursor-pointer">&times;</button>
             </div>
         @endif
 
+        <!-- ALERT ERROR -->
         @if (Session::get('error'))
-            <div class="alert alert-important alert-danger alert-dismissible mb-4 text-xs" role="alert">
-                <div class="d-flex align-items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                        class="icon alert-icon"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        stroke-width="2"
-                        stroke="currentColor"
-                        fill="none"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <circle cx="12" cy="12" r="9" />
-                        <line x1="12" y1="8" x2="12" y2="12" />
-                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                    </svg>
-                    <div>
-                        {{ Session::get('error') }}
-                    </div>
+            <div class="mb-4 p-3.5 bg-rose-50/80 border border-rose-200 rounded-2xl flex items-start justify-between gap-3 text-rose-800 text-xs">
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation text-rose-600 mt-0.5 text-sm"></i>
+                    <span class="font-medium leading-relaxed">{{ Session::get('error') }}</span>
                 </div>
-                <a class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></a>
+                <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 font-bold text-sm leading-none cursor-pointer">&times;</button>
             </div>
         @endif
 
@@ -92,14 +72,14 @@
 
             <!-- Username -->
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
                 <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold">@</span>
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">@</span>
                     <input type="text" name="username" value="{{ old('username') }}" placeholder="Masukkan username Anda" required
-                        class="w-full pl-8 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition">
+                        class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
                 </div>
                 @error('username') 
-                    <span class="text-[11px] text-red-500 mt-1 flex items-center gap-1 font-medium">
+                    <span class="text-[11px] text-rose-600 mt-1.5 flex items-center gap-1 font-medium">
                         <i class="fa-solid fa-circle-exclamation text-[10px]"></i> {{ $message }}
                     </span> 
                 @enderror
@@ -107,16 +87,16 @@
 
             <!-- Password -->
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
                 <div class="relative">
                     <input type="password" id="password" name="password" placeholder="••••••••" required
-                        class="w-full pl-3.5 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition">
-                    <button type="button" onclick="togglePassword('password', 'icon-pass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer">
+                        class="w-full pl-3.5 pr-9 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                    <button type="button" onclick="togglePassword('password', 'icon-pass')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none cursor-pointer transition">
                         <i id="icon-pass" class="fa-regular fa-eye text-xs"></i>
                     </button>
                 </div>
                 @error('password') 
-                    <span class="text-[11px] text-red-500 mt-1 flex items-center gap-1 font-medium">
+                    <span class="text-[11px] text-rose-600 mt-1.5 flex items-center gap-1 font-medium">
                         <i class="fa-solid fa-circle-exclamation text-[10px]"></i> {{ $message }}
                     </span> 
                 @enderror
@@ -124,16 +104,16 @@
 
             <!-- Button Submit -->
             <button type="submit" 
-                class="w-full bg-[#1E372C] hover:bg-[#15271F] text-white font-semibold py-2.5 rounded-xl transition text-xs shadow-xs flex items-center justify-center gap-2 mt-2 cursor-pointer">
+                class="w-full bg-gradient-to-r from-[#1E372C] to-[#27483A] hover:from-[#15271F] hover:to-[#1E372C] text-white font-bold py-3 rounded-xl transition-all duration-200 text-xs shadow-sm hover:shadow-md flex items-center justify-center gap-2 mt-2 cursor-pointer active:scale-[0.99]">
                 <i class="fa-solid fa-right-to-bracket text-xs"></i>
                 <span>Masuk Sekarang</span>
             </button>
 
             <!-- Link Register -->
-            <div class="text-center pt-2">
-                <span class="text-xs text-gray-500">
+            <div class="text-center pt-3 border-t border-slate-100">
+                <span class="text-xs text-slate-500">
                     Belum memiliki akun? 
-                    <a href="{{ route('register') }}" class="text-[#1E372C] font-semibold hover:underline">Daftar di sini</a>
+                    <a href="{{ route('register') }}" class="text-[#1E372C] font-bold hover:underline ml-0.5">Daftar di sini</a>
                 </span>
             </div>
 

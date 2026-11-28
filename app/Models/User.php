@@ -58,10 +58,66 @@ class User extends Authenticatable
     }
 
     /**
-     * Relasi: User memiliki banyak resep yang dibuat
+     * Relasi Many-to-Many ke Resep yang difavoritkan
      */
-    public function reseps()
+    public function resepFavorit()
     {
-        return $this->hasMany(Resep::class, 'user_id');
+        return $this->belongsToMany(Resep::class, 'favorit_resep', 'user_id', 'resep_id')->withTimestamps();
+    }
+
+    /**
+     * Relasi: Pengajuan bahan yang diajukan oleh user (siswa)
+     */
+    public function pengajuanBahan()
+    {
+        return $this->hasMany(PengajuanBahan::class, 'user_id');
+    }
+
+    /**
+     * Relasi: Pengajuan bahan yang dimoderasi oleh guru
+     */
+    public function pengajuanDimoderasi()
+    {
+        return $this->hasMany(PengajuanBahan::class, 'guru_id');
+    }
+
+    /**
+     * Relasi: Catatan kegiatan produksi siswa
+     */
+    public function productions()
+    {
+        return $this->hasMany(Production::class, 'user_id');
+    }
+
+    /**
+     * Cek apakah user memiliki role Administrator
+     */
+    public function isAdmin(): bool
+    {
+        return strtolower($this->role ?? '') === 'admin';
+    }
+
+    /**
+     * Cek apakah user memiliki role Guru
+     */
+    public function isGuru(): bool
+    {
+        return strtolower($this->role ?? '') === 'guru';
+    }
+
+    /**
+     * Cek apakah user memiliki role Siswa
+     */
+    public function isSiswa(): bool
+    {
+        return strtolower($this->role ?? '') === 'siswa';
+    }
+
+    /**
+     * Helper cek apakah role adalah guru atau admin
+     */
+    public function isGuruOrAdmin(): bool
+    {
+        return in_array(strtolower($this->role ?? ''), ['guru', 'admin']);
     }
 }

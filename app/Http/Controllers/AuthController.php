@@ -18,31 +18,49 @@ class AuthController extends Controller
     // Proses Login
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $loginInput = trim($request->input('username', ''));
+        $loginField = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        $request->validate([
             'username' => 'required',
             'password' => 'required',
         ], [
-            'username.required' => 'Username wajib diisi!',
+            'username.required' => 'Username atau email wajib diisi!',
             'password.required' => 'Kata sandi wajib diisi!',
         ]);
 
+        $credentials = [
+            $loginField => $loginInput,
+            'password'  => $request->password,
+        ];
+
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+
+            $user = Auth::user();
+            $role = strtolower($user->role ?? 'siswa');
+
+            if ($role === 'admin') {
+                return redirect()->intended(route('admin.dashboard'));
+            } elseif ($role === 'guru') {
+                return redirect()->intended(route('guru.dashboard'));
+            }
+
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()->withErrors([
-            'username' => 'Username atau kata sandi salah.',
-        ])->with('error', 'Username atau kata sandi salah! Silakan periksa kembali akun Anda.')->onlyInput('username');
+            'username' => 'Username/email atau kata sandi salah.',
+        ])->with('error', 'Username/email atau kata sandi salah! Silakan periksa kembali akun Anda.')->onlyInput('username');
     }
 
-    // Tampilkan Halaman Register
+    // Tampilkan Halaman Register (Khusus pendaftaran publik Siswa)
     public function showRegister()
     {
         return view('register');
     }
 
-    // Proses Register
+    // Proses Register (Hanya menghasilkan role Siswa)
     public function register(Request $request)
     {
         $request->validate([
@@ -73,7 +91,7 @@ class AuthController extends Controller
             'email'    => $request->email,
             'phone'    => $request->phone,
             'password' => Hash::make($request->password),
-            'role'     => 'siswa', // Disesuaikan dengan role siswa
+            'role'     => 'siswa', // Pendaftaran mandiri publik selalu siswa
         ]);
 
         // Redirect ke halaman login setelah daftar
