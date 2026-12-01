@@ -42,14 +42,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Relasi: Guru bisa memberikan banyak penilaian
-     */
-    public function penilaianDiberikan()
-    {
-        return $this->hasMany(PenilaianResep::class, 'guru_id');
-    }
-
-    /**
      * Relasi: User bisa memfavoritkan banyak resep
      */
     public function favoritResep()

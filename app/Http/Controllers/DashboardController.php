@@ -30,7 +30,7 @@ class DashboardController extends Controller
         }
 
         // Query Resep
-        $query = Resep::with(['kategori', 'detailResep.bahan', 'user', 'penilaians']);
+        $query = Resep::with(['kategori', 'detailResep.bahan', 'user']);
 
         // Jika siswa dan memilih filter milik saya, tampilkan resep milik siswa tersebut
         if ($request->filled('filter_mine') && $userId) {

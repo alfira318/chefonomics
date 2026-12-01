@@ -19,7 +19,7 @@ class FavoritResepController extends Controller
         // Query resep yang difavoritkan oleh user saat ini
         $query = Resep::whereHas('favorits', function ($q) use ($userId) {
             $q->where('user_id', $userId);
-        })->with(['kategori', 'detailResep.bahan', 'user', 'penilaians']);
+        })->with(['kategori', 'detailResep.bahan', 'user']);
 
         // Filter Kategori
         if ($request->filled('kategori') && $request->kategori !== 'all') {

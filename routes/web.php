@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ResepController;
-use App\Http\Controllers\PenilaianResepController;
 use App\Http\Controllers\FavoritResepController;
 use App\Http\Controllers\MasterHargaController;
 use App\Http\Controllers\ModerasiBahanController;
@@ -87,16 +86,13 @@ Route::middleware(IsLoggedIn::class)->group(function () {
         Route::delete('/{production}', [ProductionController::class, 'destroy'])->name('destroy');
     });
 
-    // KHUSUS GURU & ADMINISTRATOR (Moderasi Pengajuan Bahan & Penilaian Resep)
+    // KHUSUS GURU & ADMINISTRATOR (Moderasi Pengajuan Bahan)
     Route::middleware(IsGuru::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/moderasi', [ModerasiBahanController::class, 'index'])->name('moderasi');
         Route::post('/moderasi/{pengajuan}/approve', [ModerasiBahanController::class, 'approve'])->name('moderasi.approve');
         Route::post('/moderasi/{pengajuan}/reject', [ModerasiBahanController::class, 'reject'])->name('moderasi.reject');
         Route::post('/moderasi/{pengajuan}/clarify', [ModerasiBahanController::class, 'clarify'])->name('moderasi.clarify');
         Route::post('/moderasi/bulk-approve', [ModerasiBahanController::class, 'bulkApprove'])->name('moderasi.bulk-approve');
-        
-        // Penilaian Resep oleh Guru / Admin
-        Route::post('/resep/{resep}/penilaian', [PenilaianResepController::class, 'store'])->name('penilaian.store');
     });
 
     // RIWAYAT PRODUKSI SISWA, DISTRIBUSI, KEUANGAN & LAPORAN — KHUSUS GURU & ADMIN

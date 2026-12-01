@@ -242,42 +242,6 @@
         </div>
     </div>
 
-    <!-- PENILAIAN GURU (JIKA ADA) -->
-    @if($resep->penilaians->count() > 0)
-        <div class="bg-white border border-gray-200 rounded-2xl p-5 md:p-6 shadow-xs space-y-4">
-            <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
-                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#1E372C] flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-star"></i>
-                </span>
-                <div>
-                    <h2 class="text-sm font-bold text-slate-900">Catatan & Penilaian Guru</h2>
-                    <p class="text-[11px] text-gray-400">Evaluasi dari pengajar tata boga</p>
-                </div>
-            </div>
-
-            <div class="space-y-3">
-                @foreach($resep->penilaians as $penilaian)
-                    <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl space-y-2">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-xs text-slate-800">{{ $penilaian->guru ? $penilaian->guru->name : 'Guru' }}</span>
-                                <span class="text-[10px] text-gray-400">• {{ $penilaian->created_at ? $penilaian->created_at->diffForHumans() : '' }}</span>
-                            </div>
-                            <span class="px-2.5 py-1 bg-[#1E372C] text-white font-extrabold text-xs rounded-lg shadow-xs">
-                                Nilai: {{ $penilaian->nilai }} / 100
-                            </span>
-                        </div>
-                        @if($penilaian->catatan)
-                            <p class="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-lg border border-gray-100">
-                                "{{ $penilaian->catatan }}"
-                            </p>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    @endif
-
 </div>
 
 <!-- ========================================== -->

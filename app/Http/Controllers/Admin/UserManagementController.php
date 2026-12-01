@@ -193,7 +193,7 @@ class UserManagementController extends Controller
             $user->delete();
             return redirect()->route('admin.users.index')->with('success', "Akun pengguna {$userName} berhasil dihapus dari sistem.");
         } catch (\Illuminate\Database\QueryException $e) {
-            return back()->with('error', "Pengguna {$user->name} tidak dapat dihapus karena memiliki rekam data relasional (resep, log produksi, atau penilaian) yang tersimpan.");
+            return back()->with('error', "Pengguna {$user->name} tidak dapat dihapus karena memiliki rekam data relasional (resep atau log produksi) yang tersimpan.");
         }
     }
 }

@@ -158,7 +158,6 @@ class ResepController extends Controller
             'detailResep.satuan',
             'instruksi',
             'favorits',
-            'penilaians.guru',
         ]);
 
         return view('resep.show', compact('resep'));
@@ -345,7 +344,6 @@ class ResepController extends Controller
             $resep->detailResep()->delete();
             $resep->instruksi()->delete();
             $resep->favorits()->delete();
-            $resep->penilaians()->delete();
 
             // Hapus resep (cascade onDelete juga menjamin tidak ada data tertinggal)
             $resep->delete();
