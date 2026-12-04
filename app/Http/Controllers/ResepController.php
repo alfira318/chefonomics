@@ -100,7 +100,7 @@ class ResepController extends Controller
             $porsi = (int) $validated['porsi'];
             $calculatedBahan = $this->calculateAndPrepareBahan($request);
             $totalBiaya = $calculatedBahan['total_biaya'];
-            $biayaPerPorsi = $porsi > 0 ? round($totalBiaya / $porsi, 2) : 0;
+            $biayaPerPorsi = $porsi > 0 ? round($totalBiaya / $porsi, ) : 0;
 
             // 3. Simpan Profil Resep
             $resep = Resep::create([

@@ -116,7 +116,7 @@ class UserManagementController extends Controller
     {
         // Pastikan hanya akun admin atau guru yang dikelola di sini
         if (!in_array(strtolower($user->role), ['admin', 'guru'])) {
-            return back()->with('error', 'Aksi ditolak! Pengguna ini bukan akun Admin atau Guru.');
+            return back()->withInput()->with('error', 'Aksi ditolak! Pengguna ini bukan akun Admin atau Guru.');
         }
 
         $request->validate([
@@ -139,12 +139,12 @@ class UserManagementController extends Controller
 
         // Proteksi: Pengguna tidak dapat mengubah perannya sendiri
         if ($user->id === Auth::id() && strtolower($request->role) !== strtolower($user->role)) {
-            return back()->with('error', 'Aksi ditolak! Anda tidak dapat mengubah peran/role akun Anda sendiri.');
+            return back()->withInput()->with('error', 'Aksi ditolak! Anda tidak dapat mengubah peran/role akun Anda sendiri.');
         }
 
         // Proteksi: Akun Admin Utama ID 1 tidak boleh diubah rolenya
         if ($user->id === 1 && strtolower($request->role) !== 'admin') {
-            return back()->with('error', 'Role Administrator Utama (ID 1) tidak dapat diubah ke role lain.');
+            return back()->withInput()->with('error', 'Role Administrator Utama (ID 1) tidak dapat diubah ke role lain.');
         }
 
         $data = [
@@ -175,7 +175,7 @@ class UserManagementController extends Controller
     {
         // Pastikan hanya akun admin atau guru yang dikelola di sini
         if (!in_array(strtolower($user->role), ['admin', 'guru'])) {
-            return back()->with('error', 'Aksi ditolak! Pengguna ini bukan akun Admin atau Guru.');
+            return back()->withInput()->with('error', 'Aksi ditolak! Pengguna ini bukan akun Admin atau Guru.');
         }
 
         // Proteksi 1: Tidak bisa menghapus diri sendiri yang sedang login

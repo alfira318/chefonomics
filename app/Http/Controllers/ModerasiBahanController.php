@@ -180,7 +180,7 @@ class ModerasiBahanController extends Controller
         ]);
 
         if (in_array($pengajuan->status, ['disetujui', 'ditolak'])) {
-            return back()->with('error', 'Pengajuan ini sudah diproses sebelumnya.');
+            return back()->withInput()->with('error', 'Pengajuan ini sudah diproses sebelumnya.');
         }
 
         $pengajuan->update([

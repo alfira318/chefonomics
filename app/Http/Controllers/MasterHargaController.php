@@ -206,7 +206,7 @@ class MasterHargaController extends Controller
             ->first();
 
         if ($cekExisting) {
-            return back()->with('error', 'Anda sudah memiliki pengajuan harga untuk bahan "' . $bahanBaku->nama_bahan . '" yang sedang menunggu persetujuan Guru.');
+            return back()->withInput()->with('error', 'Anda sudah memiliki pengajuan harga untuk bahan "' . $bahanBaku->nama_bahan . '" yang sedang menunggu persetujuan Guru.');
         }
 
         PengajuanBahan::create([

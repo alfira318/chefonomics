@@ -345,6 +345,8 @@
         <!-- Form Tambah -->
         <form action="{{ route('produksi.store') }}" method="POST" class="p-6 space-y-4 text-xs">
             @csrf
+            <input type="hidden" name="_form_type" value="create_produksi">
+            @php $isCreateProdOld = old('_form_type') === 'create_produksi'; @endphp
 
             @if($myRecipes->isEmpty())
                 <div class="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl space-y-2">
@@ -367,14 +369,15 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                         Resep Masakan yang Diproduksi <span class="text-red-500">*</span>
                     </label>
-                    <select name="resep_id" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition">
+                    <select name="resep_id" required class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateProdOld && $errors->has('resep_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}">
                         <option value="">-- Pilih salah satu resep Anda --</option>
                         @foreach($myRecipes as $resep)
-                            <option value="{{ $resep->id }}" {{ old('resep_id') == $resep->id ? 'selected' : '' }}>
+                            <option value="{{ $resep->id }}" {{ $isCreateProdOld && old('resep_id') == $resep->id ? 'selected' : '' }}>
                                 {{ $resep->judul_resep }} (Acuan: {{ $resep->porsi }} porsi | Rp {{ number_format($resep->biaya_per_porsi, 0, ',', '.') }}/porsi)
                             </option>
                         @endforeach
                     </select>
+                    @if($isCreateProdOld) @error('resep_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                     <span class="text-[10px] text-gray-400 mt-1 block">Hanya menampilkan resep buatan Anda sendiri.</span>
                 </div>
 
@@ -388,10 +391,11 @@
                         <input 
                             type="date" 
                             name="production_date" 
-                            value="{{ old('production_date', date('Y-m-d')) }}"
+                            value="{{ $isCreateProdOld ? old('production_date', date('Y-m-d')) : date('Y-m-d') }}"
                             required 
-                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateProdOld && $errors->has('production_date') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                         />
+                        @if($isCreateProdOld) @error('production_date') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                     </div>
 
                     <!-- Jumlah Porsi / Unit -->
@@ -403,11 +407,12 @@
                             type="number" 
                             name="quantity" 
                             min="1" 
-                            value="{{ old('quantity', 1) }}"
+                            value="{{ $isCreateProdOld ? old('quantity', 1) : 1 }}"
                             placeholder="Contoh: 20" 
                             required 
-                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateProdOld && $errors->has('quantity') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                         />
+                        @if($isCreateProdOld) @error('quantity') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                     </div>
                 </div>
 
@@ -420,8 +425,9 @@
                         name="notes" 
                         rows="3" 
                         placeholder="Contoh: Praktikum kelompok 2 sesi pagi. Hasil tekstur kue sangat lembut, aroma vanila pas."
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition resize-none"
-                    >{{ old('notes') }}</textarea>
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition resize-none border {{ $isCreateProdOld && $errors->has('notes') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
+                    >{{ $isCreateProdOld ? old('notes') : '' }}</textarea>
+                    @if($isCreateProdOld) @error('notes') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
 
                 <!-- Footer Action -->
@@ -463,22 +469,26 @@
         </div>
 
         <!-- Form Edit -->
-        <form id="editForm" method="POST" class="p-6 space-y-4 text-xs">
+        <form id="editForm" action="{{ old('_form_type') === 'edit_produksi' ? old('_edit_action') : '' }}" method="POST" class="p-6 space-y-4 text-xs">
             @csrf
             @method('PUT')
+            <input type="hidden" name="_form_type" value="edit_produksi">
+            <input type="hidden" name="_edit_action" id="edit_action_input" value="{{ old('_edit_action') }}">
+            @php $isEditProdOld = old('_form_type') === 'edit_produksi'; @endphp
 
             <!-- Pilih Resep -->
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                     Resep Masakan yang Diproduksi <span class="text-red-500">*</span>
                 </label>
-                <select id="edit_resep_id" name="resep_id" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition">
+                <select id="edit_resep_id" name="resep_id" required class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditProdOld && $errors->has('resep_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}">
                     @foreach($myRecipes as $resep)
-                        <option value="{{ $resep->id }}">
+                        <option value="{{ $resep->id }}" {{ $isEditProdOld && old('resep_id') == $resep->id ? 'selected' : '' }}>
                             {{ $resep->judul_resep }} (Acuan: {{ $resep->porsi }} porsi | Rp {{ number_format($resep->biaya_per_porsi, 0, ',', '.') }}/porsi)
                         </option>
                     @endforeach
                 </select>
+                @if($isEditProdOld) @error('resep_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Grid 2 Kolom: Tanggal & Kuantitas -->
@@ -491,9 +501,11 @@
                         type="date" 
                         id="edit_production_date"
                         name="production_date" 
+                        value="{{ $isEditProdOld ? old('production_date') : '' }}"
                         required 
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditProdOld && $errors->has('production_date') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
+                    @if($isEditProdOld) @error('production_date') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
 
                 <div>
@@ -504,10 +516,12 @@
                         type="number" 
                         id="edit_quantity"
                         name="quantity" 
+                        value="{{ $isEditProdOld ? old('quantity') : '' }}"
                         min="1" 
                         required 
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditProdOld && $errors->has('quantity') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
+                    @if($isEditProdOld) @error('quantity') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
@@ -520,8 +534,9 @@
                     id="edit_notes"
                     name="notes" 
                     rows="3" 
-                    class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition resize-none"
-                ></textarea>
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition resize-none border {{ $isEditProdOld && $errors->has('notes') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
+                >{{ $isEditProdOld ? old('notes') : '' }}</textarea>
+                @if($isEditProdOld) @error('notes') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Footer Action -->
@@ -670,7 +685,9 @@
         document.getElementById('edit_notes').value = item.notes || '';
 
         const editForm = document.getElementById('editForm');
-        editForm.action = `/produksi/${item.id}`;
+        const actionUrl = `/produksi/${item.id}`;
+        editForm.action = actionUrl;
+        document.getElementById('edit_action_input').value = actionUrl;
 
         document.getElementById('editModal').classList.remove('hidden');
     }
@@ -735,5 +752,16 @@
             closeDeleteModal();
         }
     });
+
+    @if(($errors->any() || session('error')) && old('_form_type'))
+        document.addEventListener('DOMContentLoaded', function() {
+            const formType = @json(old('_form_type'));
+            if (formType === 'create_produksi') {
+                openCreateModal();
+            } else if (formType === 'edit_produksi') {
+                document.getElementById('editModal')?.classList.remove('hidden');
+            }
+        });
+    @endif
 </script>
 @endpush

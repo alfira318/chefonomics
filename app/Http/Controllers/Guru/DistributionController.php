@@ -73,6 +73,23 @@ class DistributionController extends Controller
             return $prod->remaining_quantity > 0;
         })->values();
 
+        // Pagination khusus daftar kartu "Stok Produksi Siswa Siap Disalurkan" (maksimal 4 produk/halaman)
+        $availableStockQuery = Production::with(['user', 'resep.kategori'])
+            ->withSum('distributions', 'quantity')
+            ->whereRaw('quantity > COALESCE((SELECT SUM(pd.quantity) FROM production_distributions pd WHERE pd.production_id = productions.id), 0)')
+            ->latest('production_date')
+            ->latest('id');
+
+        $availableProductionsPaginated = (clone $availableStockQuery)
+            ->paginate(4, ['*'], 'stok_page')
+            ->withQueryString();
+
+        if ($availableProductionsPaginated->isEmpty() && $availableProductionsPaginated->total() > 0 && $availableProductionsPaginated->currentPage() > 1) {
+            $availableProductionsPaginated = $availableStockQuery
+                ->paginate(4, ['*'], 'stok_page', 1)
+                ->withQueryString();
+        }
+
         // Daftar tujuan distribusi aktif & seluruh daftar tujuan untuk manajemen opsi
         $activeDestinations = DistributionDestination::where('is_active', true)->orderBy('id')->get();
         $allDestinations    = DistributionDestination::withCount('distributions')->orderBy('id')->get();
@@ -87,6 +104,7 @@ class DistributionController extends Controller
         return view('guru.distribusi.index', compact(
             'distributions',
             'availableProductions',
+            'availableProductionsPaginated',
             'allProductions',
             'activeDestinations',
             'allDestinations',

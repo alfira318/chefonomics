@@ -115,7 +115,7 @@
             </div>
         </div>
 
-        <!-- Card 3: Saldo Bersih Kas -->
+        <!-- Card 3: Keuntungan -->
         <div class="relative overflow-hidden bg-white rounded-2xl p-5 border border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06),0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(15,23,42,0.1),0_4px_12px_rgba(15,23,42,0.05)] hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between">
             <div class="absolute -right-6 -top-6 w-24 h-24 {{ $filteredNetBalance >= 0 ? 'bg-emerald-500/10' : 'bg-rose-500/10' }} rounded-full blur-xl group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
             <div class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r {{ $filteredNetBalance >= 0 ? 'from-[#1E372C] via-emerald-500 to-[#1E372C]' : 'from-rose-600 via-rose-500 to-rose-700' }}"></div>
@@ -123,7 +123,7 @@
             <div class="relative z-10 flex items-start justify-between gap-3">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-slate-50 text-slate-700 border border-slate-200/80 shadow-2xs">
                     <span class="w-1.5 h-1.5 rounded-full {{ $filteredNetBalance >= 0 ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                    SALDO BERSIH KAS
+                    KEUNTUNGAN
                 </span>
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-br {{ $filteredNetBalance >= 0 ? 'from-[#1E372C] to-[#2E5544]' : 'from-rose-600 to-rose-700' }} text-white flex items-center justify-center shadow-[0_4px_12px_rgba(30,55,44,0.25)] ring-2 ring-white shrink-0 group-hover:scale-105 transition-transform">
                     <i class="fa-solid fa-scale-balanced text-sm"></i>
@@ -348,51 +348,58 @@
         </div>
         <form action="{{ route('guru.keuangan.income.store') }}" method="POST" class="p-6 space-y-4 overflow-y-auto">
             @csrf
+            <input type="hidden" name="_form_type" value="income">
+            @php $isIncomeOld = old('_form_type') === 'income'; @endphp
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi <span class="text-red-500">*</span></label>
-                    <input type="date" name="transaction_date" required value="{{ old('transaction_date', now()->toDateString()) }}" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none">
+                    <input type="date" name="transaction_date" required value="{{ $isIncomeOld ? old('transaction_date', now()->toDateString()) : now()->toDateString() }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isIncomeOld && $errors->has('transaction_date') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} outline-none">
+                    @if($isIncomeOld) @error('transaction_date') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Pemasukan <span class="text-red-500">*</span></label>
-                    <select name="category" required class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white outline-none">
+                    <select name="category" required class="w-full px-3 py-2 text-xs rounded-xl border {{ $isIncomeOld && $errors->has('category') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} outline-none">
                         @foreach($incomeCategories as $cat)
-                            <option value="{{ $cat }}">{{ $cat }}</option>
+                            <option value="{{ $cat }}" {{ $isIncomeOld && old('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
                         @endforeach
                     </select>
+                    @if($isIncomeOld) @error('category') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Terkait Produksi (Opsional)</label>
-                    <select name="production_id" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white outline-none">
+                    <select name="production_id" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isIncomeOld && $errors->has('production_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} outline-none">
                         <option value="">-- Tidak Terkait Produksi Spesifik --</option>
                         @foreach($productions as $prod)
-                            <option value="{{ $prod->id }}">{{ $prod->resep?->judul_resep ?? 'Produk' }} ({{ $prod->user?->name }})</option>
+                            <option value="{{ $prod->id }}" {{ $isIncomeOld && old('production_id') == $prod->id ? 'selected' : '' }}>{{ $prod->resep?->judul_resep ?? 'Produk' }} ({{ $prod->user?->name }})</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Terkait Distribusi (Opsional)</label>
-                    <select name="distribution_id" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white outline-none">
+                    <select name="distribution_id" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isIncomeOld && $errors->has('distribution_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} outline-none">
                         <option value="">-- Tidak Terkait Distribusi --</option>
                         @foreach($distributions as $dist)
-                            <option value="{{ $dist->id }}">{{ $dist->production?->resep?->judul_resep }} → {{ $dist->destination }} ({{ $dist->quantity }} unit)</option>
+                            <option value="{{ $dist->id }}" {{ $isIncomeOld && old('distribution_id') == $dist->id ? 'selected' : '' }}>{{ $dist->production?->resep?->judul_resep }} → {{ $dist->destination }} ({{ $dist->quantity }} unit)</option>
                         @endforeach
                     </select>
                 </div>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Pemasukan <span class="text-red-500">*</span></label>
-                <input type="text" name="description" required maxlength="255" placeholder="Contoh: Dana kas bazar kuliner / hasil titip jual tambahan" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none">
+                <input type="text" name="description" required maxlength="255" value="{{ $isIncomeOld ? old('description') : '' }}" placeholder="Contoh: Dana kas bazar kuliner / hasil titip jual tambahan" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isIncomeOld && $errors->has('description') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} outline-none">
+                @if($isIncomeOld) @error('description') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Pemasukan (Rp) <span class="text-red-500">*</span></label>
-                <input type="number" name="amount" required min="1" step="100" placeholder="0" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 font-bold text-emerald-700 outline-none">
+                <input type="number" name="amount" required min="1" step="100" value="{{ $isIncomeOld ? old('amount') : '' }}" placeholder="0" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isIncomeOld && $errors->has('amount') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} font-bold text-emerald-700 outline-none">
+                @if($isIncomeOld) @error('amount') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan (Opsional)</label>
-                <textarea name="notes" rows="2" maxlength="1000" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none"></textarea>
+                <textarea name="notes" rows="2" maxlength="1000" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isIncomeOld && $errors->has('notes') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} outline-none">{{ $isIncomeOld ? old('notes') : '' }}</textarea>
+                @if($isIncomeOld) @error('notes') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div class="pt-3 border-t border-gray-100 flex justify-end gap-2.5">
                 <button type="button" onclick="closeIncomeModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl cursor-pointer">Batal</button>
@@ -414,40 +421,47 @@
         </div>
         <form action="{{ route('guru.keuangan.expense.store') }}" method="POST" class="p-6 space-y-4 overflow-y-auto">
             @csrf
+            <input type="hidden" name="_form_type" value="expense">
+            @php $isExpenseOld = old('_form_type') === 'expense'; @endphp
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pengeluaran <span class="text-red-500">*</span></label>
-                    <input type="date" name="expense_date" required value="{{ old('expense_date', now()->toDateString()) }}" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none">
+                    <input type="date" name="expense_date" required value="{{ $isExpenseOld ? old('expense_date', now()->toDateString()) : now()->toDateString() }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isExpenseOld && $errors->has('expense_date') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} outline-none">
+                    @if($isExpenseOld) @error('expense_date') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Pengeluaran <span class="text-red-500">*</span></label>
-                    <select name="category" required class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white outline-none">
+                    <select name="category" required class="w-full px-3 py-2 text-xs rounded-xl border {{ $isExpenseOld && $errors->has('category') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} outline-none">
                         @foreach($expenseCategories as $cat)
-                            <option value="{{ $cat }}">{{ $cat }}</option>
+                            <option value="{{ $cat }}" {{ $isExpenseOld && old('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
                         @endforeach
                     </select>
+                    @if($isExpenseOld) @error('category') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Terkait Produksi Siswa (Opsional)</label>
-                <select name="production_id" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white outline-none">
+                <select name="production_id" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isExpenseOld && $errors->has('production_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} outline-none">
                     <option value="">-- Biaya Operasional Umum --</option>
                     @foreach($productions as $prod)
-                        <option value="{{ $prod->id }}">{{ $prod->resep?->judul_resep ?? 'Produk' }} — {{ $prod->user?->name }} ({{ $prod->production_date?->format('d/m/Y') }})</option>
+                        <option value="{{ $prod->id }}" {{ $isExpenseOld && old('production_id') == $prod->id ? 'selected' : '' }}>{{ $prod->resep?->judul_resep ?? 'Produk' }} — {{ $prod->user?->name }} ({{ $prod->production_date?->format('d/m/Y') }})</option>
                     @endforeach
                 </select>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Pengeluaran <span class="text-red-500">*</span></label>
-                <input type="text" name="expense_name" required maxlength="100" placeholder="Contoh: Pembelian kotak kemasan mika / Ongkos kirim" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none">
+                <input type="text" name="expense_name" required maxlength="100" value="{{ $isExpenseOld ? old('expense_name') : '' }}" placeholder="Contoh: Pembelian kotak kemasan mika / Ongkos kirim" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isExpenseOld && $errors->has('expense_name') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} outline-none">
+                @if($isExpenseOld) @error('expense_name') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Pengeluaran (Rp) <span class="text-red-500">*</span></label>
-                <input type="number" name="amount" required min="1" step="100" placeholder="0" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 font-bold text-rose-600 outline-none">
+                <input type="number" name="amount" required min="1" step="100" value="{{ $isExpenseOld ? old('amount') : '' }}" placeholder="0" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isExpenseOld && $errors->has('amount') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} font-bold text-rose-600 outline-none">
+                @if($isExpenseOld) @error('amount') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan (Opsional)</label>
-                <textarea name="notes" rows="2" maxlength="1000" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 outline-none"></textarea>
+                <textarea name="notes" rows="2" maxlength="1000" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isExpenseOld && $errors->has('notes') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} outline-none">{{ $isExpenseOld ? old('notes') : '' }}</textarea>
+                @if($isExpenseOld) @error('notes') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div class="pt-3 border-t border-gray-100 flex justify-end gap-2.5">
                 <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl cursor-pointer">Batal</button>
@@ -464,5 +478,16 @@
     function closeIncomeModal() { document.getElementById('incomeModal')?.classList.add('hidden'); }
     function openExpenseModal() { document.getElementById('expenseModal')?.classList.remove('hidden'); }
     function closeExpenseModal() { document.getElementById('expenseModal')?.classList.add('hidden'); }
+
+    @if(($errors->any() || session('error')) && old('_form_type'))
+        document.addEventListener('DOMContentLoaded', function() {
+            const formType = @json(old('_form_type'));
+            if (formType === 'income') {
+                openIncomeModal();
+            } else if (formType === 'expense') {
+                openExpenseModal();
+            }
+        });
+    @endif
 </script>
 @endpush

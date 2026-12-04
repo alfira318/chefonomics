@@ -407,15 +407,19 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-sm text-slate-900">Tolak Pengajuan Bahan</h3>
-                    <p id="rejectNama" class="text-[11px] text-gray-500 truncate max-w-[260px]"></p>
+                    <p id="rejectNama" class="text-[11px] text-gray-500 truncate max-w-[260px]">{{ old('_form_type') === 'reject' ? old('_reject_nama') : '' }}</p>
                 </div>
             </div>
             <button type="button" onclick="closeRejectModal()" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
-        <form id="rejectForm" action="" method="POST" class="p-6 space-y-4">
+        <form id="rejectForm" action="{{ old('_form_type') === 'reject' ? old('_reject_action') : '' }}" method="POST" class="p-6 space-y-4">
             @csrf
+            <input type="hidden" name="_form_type" value="reject">
+            <input type="hidden" name="_reject_action" id="reject_action_input" value="{{ old('_reject_action') }}">
+            <input type="hidden" name="_reject_nama" id="reject_nama_input" value="{{ old('_reject_nama') }}">
+            @php $isRejectOld = old('_form_type') === 'reject'; @endphp
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">
                     Alasan Penolakan <span class="text-red-500">*</span>
@@ -426,8 +430,9 @@
                     maxlength="500" 
                     rows="4" 
                     placeholder="Tuliskan alasan penolakan secara jelas agar siswa dapat memperbaikinya..."
-                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
-                ></textarea>
+                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isRejectOld && $errors->has('alasan_penolakan') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-red-500 focus:ring-1 focus:ring-red-500 transition"
+                >{{ $isRejectOld ? old('alasan_penolakan') : '' }}</textarea>
+                @if($isRejectOld) @error('alasan_penolakan') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 <p class="text-[10px] text-gray-400 mt-1">Alasan penolakan akan dapat dibaca langsung oleh Siswa.</p>
             </div>
             <div class="pt-2 border-t border-gray-100 flex items-center justify-end gap-2.5">
@@ -462,15 +467,19 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-sm text-slate-900">Minta Klarifikasi Siswa</h3>
-                    <p id="clarifyNama" class="text-[11px] text-gray-500 truncate max-w-[260px]"></p>
+                    <p id="clarifyNama" class="text-[11px] text-gray-500 truncate max-w-[260px]">{{ old('_form_type') === 'clarify' ? old('_clarify_nama') : '' }}</p>
                 </div>
             </div>
             <button type="button" onclick="closeClarifyModal()" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
-        <form id="clarifyForm" action="" method="POST" class="p-6 space-y-4">
+        <form id="clarifyForm" action="{{ old('_form_type') === 'clarify' ? old('_clarify_action') : '' }}" method="POST" class="p-6 space-y-4">
             @csrf
+            <input type="hidden" name="_form_type" value="clarify">
+            <input type="hidden" name="_clarify_action" id="clarify_action_input" value="{{ old('_clarify_action') }}">
+            <input type="hidden" name="_clarify_nama" id="clarify_nama_input" value="{{ old('_clarify_nama') }}">
+            @php $isClarifyOld = old('_form_type') === 'clarify'; @endphp
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">
                     Catatan Klarifikasi Guru <span class="text-red-500">*</span>
@@ -481,8 +490,9 @@
                     maxlength="500" 
                     rows="4" 
                     placeholder="Contoh: Mohon lampirkan foto struk pembelian atau nama toko referensi..."
-                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
-                ></textarea>
+                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isClarifyOld && $errors->has('catatan_guru') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+                >{{ $isClarifyOld ? old('catatan_guru') : '' }}</textarea>
+                @if($isClarifyOld) @error('catatan_guru') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 <p class="text-[10px] text-gray-400 mt-1">Status pengajuan akan berubah menjadi 'Perlu Klarifikasi'.</p>
             </div>
             <div class="pt-2 border-t border-gray-100 flex items-center justify-end gap-2.5">
@@ -665,7 +675,10 @@
 
     // Modal Reject
     function openRejectModal(id, nama) {
-        document.getElementById('rejectForm').action = "{{ url('/admin/moderasi') }}/" + id + "/reject";
+        const actionUrl = "{{ url('/admin/moderasi') }}/" + id + "/reject";
+        document.getElementById('rejectForm').action = actionUrl;
+        document.getElementById('reject_action_input').value = actionUrl;
+        document.getElementById('reject_nama_input').value = nama;
         document.getElementById('rejectNama').textContent = nama;
         document.getElementById('rejectModal').classList.remove('hidden');
     }
@@ -675,7 +688,10 @@
 
     // Modal Clarify
     function openClarifyModal(id, nama) {
-        document.getElementById('clarifyForm').action = "{{ url('/admin/moderasi') }}/" + id + "/clarify";
+        const actionUrl = "{{ url('/admin/moderasi') }}/" + id + "/clarify";
+        document.getElementById('clarifyForm').action = actionUrl;
+        document.getElementById('clarify_action_input').value = actionUrl;
+        document.getElementById('clarify_nama_input').value = nama;
         document.getElementById('clarifyNama').textContent = nama;
         document.getElementById('clarifyModal').classList.remove('hidden');
     }
@@ -762,5 +778,16 @@
     function closeDetailModal() {
         document.getElementById('detailModal').classList.add('hidden');
     }
+
+    @if(($errors->any() || session('error')) && old('_form_type'))
+        document.addEventListener('DOMContentLoaded', function() {
+            const formType = @json(old('_form_type'));
+            if (formType === 'reject') {
+                document.getElementById('rejectModal')?.classList.remove('hidden');
+            } else if (formType === 'clarify') {
+                document.getElementById('clarifyModal')?.classList.remove('hidden');
+            }
+        });
+    @endif
 </script>
 @endpush

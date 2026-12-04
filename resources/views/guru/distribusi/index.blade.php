@@ -182,7 +182,7 @@
     </div>
 
     <!-- 4. STOK PRODUKSI SISWA SIAP DISTRIBUSI (MODERN ELEVATED SURFACE) -->
-    @if($availableProductions->count() > 0)
+    @if($availableProductionsPaginated->total() > 0)
         <div class="relative overflow-hidden bg-white/95 backdrop-blur-sm border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06),0_1px_2px_rgba(15,23,42,0.04)] space-y-5">
             <!-- Decorative background element -->
             <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -210,14 +210,14 @@
                 <div class="flex items-center gap-2 self-start sm:self-auto">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-700 shadow-2xs">
                         <i class="fa-solid fa-layer-group text-slate-400 text-[11px]"></i>
-                        <span>{{ $availableProductions->count() }} Produk Tersedia</span>
+                        <span>{{ $availableProductionsPaginated->total() }} Produk Tersedia</span>
                     </span>
                 </div>
             </div>
 
-            <!-- Production Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 relative z-10">
-                @foreach($availableProductions->take(6) as $prod)
+            <!-- Production Cards Grid (Maksimal 4 produk per halaman) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                @foreach($availableProductionsPaginated as $prod)
                     @php
                         $pctRemaining = $prod->quantity > 0 ? round(($prod->remaining_quantity / $prod->quantity) * 100) : 0;
                     @endphp
@@ -273,6 +273,12 @@
                     </div>
                 @endforeach
             </div>
+
+            @if($availableProductionsPaginated->hasPages())
+                <div class="pt-4 border-t border-slate-100 relative z-10">
+                    {{ $availableProductionsPaginated->links('vendor.pagination.chefonomics') }}
+                </div>
+            @endif
         </div>
     @endif
 
@@ -488,10 +494,12 @@
 
         <form action="{{ route('guru.distribusi.store') }}" method="POST" class="p-6 space-y-4 overflow-y-auto">
             @csrf
+            <input type="hidden" name="_form_type" value="distribute">
+            @php $isDistOld = old('_form_type') === 'distribute'; @endphp
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Produksi / Produk Siswa <span class="text-red-500">*</span></label>
-                <select name="production_id" id="dist_production_id" required onchange="onProductionSelectChange()" class="w-full px-3 py-2.5 text-xs rounded-xl border border-gray-200 bg-white focus:ring-1 focus:ring-[#1E372C] outline-none">
+                <select name="production_id" id="dist_production_id" required onchange="onProductionSelectChange()" class="w-full px-3 py-2.5 text-xs rounded-xl border {{ $isDistOld && $errors->has('production_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
                     <option value="">-- Pilih Catatan Produksi dengan Stok Tersedia --</option>
                     @foreach($availableProductions as $prod)
                         <option value="{{ $prod->id }}"
@@ -500,11 +508,12 @@
                             data-remaining="{{ $prod->remaining_quantity }}"
                             data-total="{{ $prod->quantity }}"
                             data-price="{{ (int) ($prod->resep?->harga_jual ?? $prod->resep?->biaya_per_porsi ?? 0) }}"
-                            {{ old('production_id', request('production_id')) == $prod->id ? 'selected' : '' }}>
+                            {{ ($isDistOld ? old('production_id') : request('production_id')) == $prod->id ? 'selected' : '' }}>
                             {{ $prod->resep?->judul_resep ?? 'Produk' }} — {{ $prod->user?->name ?? 'Siswa' }} (Sisa: {{ $prod->remaining_quantity }} / {{ $prod->quantity }} unit • {{ $prod->production_date?->format('d/m/Y') }})
                         </option>
                     @endforeach
                 </select>
+                @if($isDistOld) @error('production_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 @if($availableProductions->isEmpty())
                     <p class="text-[11px] text-amber-600 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>Seluruh catatan produksi siswa sudah habis didistribusikan atau belum ada catatan produksi baru.</p>
                 @endif
@@ -517,29 +526,33 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Distribusi <span class="text-red-500">*</span></label>
-                    <input type="date" name="distributed_at" required value="{{ old('distributed_at', now()->toDateString()) }}" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="date" name="distributed_at" required value="{{ $isDistOld ? old('distributed_at', now()->toDateString()) : now()->toDateString() }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDistOld && $errors->has('distributed_at') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isDistOld) @error('distributed_at') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tujuan Distribusi <span class="text-red-500">*</span></label>
-                    <select name="destination_id" id="dist_destination_id" onchange="toggleCustomDestination()" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <select name="destination_id" id="dist_destination_id" onchange="toggleCustomDestination()" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDistOld && $errors->has('destination_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
                         @foreach($activeDestinations as $dest)
-                            <option value="{{ $dest->id }}" {{ old('destination_id') == $dest->id ? 'selected' : '' }}>{{ $dest->name }}</option>
+                            <option value="{{ $dest->id }}" {{ $isDistOld && old('destination_id') == $dest->id ? 'selected' : '' }}>{{ $dest->name }}</option>
                         @endforeach
-                        <option value="" {{ old('custom_destination') ? 'selected' : '' }}>+ Ketik Tujuan Lainnya Secara Manual...</option>
+                        <option value="" {{ $isDistOld && old('custom_destination') ? 'selected' : '' }}>+ Ketik Tujuan Lainnya Secara Manual...</option>
                     </select>
+                    @if($isDistOld) @error('destination_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tempat / Pelanggan</label>
-                    <input type="text" name="customer_name" value="{{ old('customer_name') }}" placeholder="Contoh: Kantin Lt.1 / Hotel Aston / Ibu Sari" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="text" name="customer_name" value="{{ $isDistOld ? old('customer_name') : '' }}" placeholder="Contoh: Kantin Lt.1 / Hotel Aston / Ibu Sari" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDistOld && $errors->has('customer_name') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isDistOld) @error('customer_name') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
             <div id="custom_destination_wrap" class="hidden">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tujuan Manual <span class="text-red-500">*</span></label>
-                <input type="text" name="custom_destination" id="dist_custom_destination" value="{{ old('custom_destination') }}" placeholder="Masukkan kategori tujuan khusus..." class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                <input type="text" name="custom_destination" id="dist_custom_destination" value="{{ $isDistOld ? old('custom_destination') : '' }}" placeholder="Masukkan kategori tujuan khusus..." class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDistOld && $errors->has('custom_destination') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                @if($isDistOld) @error('custom_destination') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -548,17 +561,20 @@
                         <label class="block text-xs font-bold text-slate-700">Jumlah Didistribusikan <span class="text-red-500">*</span></label>
                         <span class="text-[10px] font-bold text-emerald-700" id="dist_remaining_hint">Maks: -</span>
                     </div>
-                    <input type="number" name="quantity" id="dist_quantity" required min="1" value="{{ old('quantity', 1) }}" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="number" name="quantity" id="dist_quantity" required min="1" value="{{ $isDistOld ? old('quantity', 1) : 1 }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDistOld && $errors->has('quantity') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isDistOld) @error('quantity') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Harga Jual per Unit (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" name="unit_price" id="dist_unit_price" required min="0" step="100" value="{{ old('unit_price', 0) }}" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="number" name="unit_price" id="dist_unit_price" required min="0" step="100" value="{{ $isDistOld ? old('unit_price', 0) : 0 }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDistOld && $errors->has('unit_price') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isDistOld) @error('unit_price') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan (Opsional)</label>
-                <textarea name="notes" rows="2" maxlength="1000" placeholder="Keterangan pengantaran, kondisi kemasan, dll..." class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">{{ old('notes') }}</textarea>
+                <textarea name="notes" rows="2" maxlength="1000" placeholder="Keterangan pengantaran, kondisi kemasan, dll..." class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDistOld && $errors->has('notes') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">{{ $isDistOld ? old('notes') : '' }}</textarea>
+                @if($isDistOld) @error('notes') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <div class="pt-3 border-t border-gray-100 flex justify-end gap-2.5">
@@ -579,44 +595,54 @@
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50/50">
             <div>
                 <h3 class="font-bold text-sm text-slate-900">Catat Penjualan & Retur Produk</h3>
-                <p class="text-[11px] text-gray-500" id="sale_modal_subtitle">-</p>
+                <p class="text-[11px] text-gray-500" id="sale_modal_subtitle">{{ old('_form_type') === 'record_sale' ? old('_sale_subtitle') : '-' }}</p>
             </div>
             <button type="button" onclick="closeRecordSaleModal()" class="text-gray-400 hover:text-gray-600 p-1.5 cursor-pointer"><i class="fa-solid fa-xmark text-sm"></i></button>
         </div>
 
-        <form id="recordSaleForm" method="POST" action="" class="p-6 space-y-4 overflow-y-auto">
+        <form id="recordSaleForm" method="POST" action="{{ old('_form_type') === 'record_sale' ? old('_sale_action') : '' }}" class="p-6 space-y-4 overflow-y-auto">
             @csrf
+            <input type="hidden" name="_form_type" value="record_sale">
+            <input type="hidden" name="_sale_action" id="sale_action_input" value="{{ old('_sale_action') }}">
+            <input type="hidden" name="_sale_subtitle" id="sale_subtitle_input" value="{{ old('_sale_subtitle') }}">
+            <input type="hidden" name="_sale_remaining" id="sale_remaining_input" value="{{ old('_sale_remaining') }}">
+            <input type="hidden" name="_sale_planned_price" id="sale_planned_price_input" value="{{ old('_sale_planned_price') }}">
+            @php $isSaleOld = old('_form_type') === 'record_sale'; @endphp
 
             <div class="p-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl flex items-center justify-between text-xs">
                 <div>
                     <span class="text-[10px] font-bold text-gray-500 uppercase block">SISA BELUM DILAPORKAN</span>
-                    <span class="font-extrabold text-[#1E372C] text-sm" id="sale_remaining_badge">0 unit</span>
+                    <span class="font-extrabold text-[#1E372C] text-sm" id="sale_remaining_badge">{{ $isSaleOld ? old('_sale_remaining', '0 unit') : '0 unit' }}</span>
                 </div>
                 <div class="text-right">
                     <span class="text-[10px] font-bold text-gray-500 uppercase block">HARGA RENCANA</span>
-                    <span class="font-bold text-slate-700" id="sale_planned_price_badge">Rp 0</span>
+                    <span class="font-bold text-slate-700" id="sale_planned_price_badge">{{ $isSaleOld ? old('_sale_planned_price', 'Rp 0') : 'Rp 0' }}</span>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Penjualan <span class="text-red-500">*</span></label>
-                    <input type="date" name="sale_date" required value="{{ now()->toDateString() }}" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="date" name="sale_date" required value="{{ $isSaleOld ? old('sale_date', now()->toDateString()) : now()->toDateString() }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isSaleOld && $errors->has('sale_date') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isSaleOld) @error('sale_date') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Harga Jual Aktual / Unit (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" name="actual_unit_price" id="sale_actual_price" required min="0" step="100" oninput="recalcExpectedSale()" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="number" name="actual_unit_price" id="sale_actual_price" required min="0" step="100" value="{{ $isSaleOld ? old('actual_unit_price') : '' }}" oninput="recalcExpectedSale()" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isSaleOld && $errors->has('actual_unit_price') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isSaleOld) @error('actual_unit_price') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Terjual <span class="text-red-500">*</span></label>
-                    <input type="number" name="quantity_sold" id="sale_qty_sold" required min="0" value="0" oninput="recalcExpectedSale(true)" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="number" name="quantity_sold" id="sale_qty_sold" required min="0" value="{{ $isSaleOld ? old('quantity_sold', 0) : 0 }}" oninput="recalcExpectedSale(true)" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isSaleOld && $errors->has('quantity_sold') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isSaleOld) @error('quantity_sold') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tidak Terjual / Retur <span class="text-red-500">*</span></label>
-                    <input type="number" name="quantity_unsold" id="sale_qty_unsold" required min="0" value="0" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="number" name="quantity_unsold" id="sale_qty_unsold" required min="0" value="{{ $isSaleOld ? old('quantity_unsold', 0) : 0 }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isSaleOld && $errors->has('quantity_unsold') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isSaleOld) @error('quantity_unsold') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                     <p class="text-[10px] text-gray-400 mt-0.5">Produk tidak terjual tidak dihitung sebagai pendapatan.</p>
                 </div>
             </div>
@@ -628,13 +654,15 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Total Uang Diterima Kas (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" name="total_received" id="sale_total_received" required min="0" step="100" value="0" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white font-bold text-[#1E372C] focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    <input type="number" name="total_received" id="sale_total_received" required min="0" step="100" value="{{ $isSaleOld ? old('total_received', 0) : 0 }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isSaleOld && $errors->has('total_received') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} font-bold text-[#1E372C] focus:ring-1 focus:ring-[#1E372C] outline-none">
+                    @if($isSaleOld) @error('total_received') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Penjualan / Retur</label>
-                <textarea name="notes" rows="2" maxlength="1000" placeholder="Keterangan setoran uang tunai/transfer atau alasan retur..." class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:ring-1 focus:ring-[#1E372C] outline-none"></textarea>
+                <textarea name="notes" rows="2" maxlength="1000" placeholder="Keterangan setoran uang tunai/transfer atau alasan retur..." class="w-full px-3 py-2 text-xs rounded-xl border {{ $isSaleOld && $errors->has('notes') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:ring-1 focus:ring-[#1E372C] outline-none">{{ $isSaleOld ? old('notes') : '' }}</textarea>
+                @if($isSaleOld) @error('notes') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <div class="pt-3 border-t border-gray-100 flex justify-end gap-2.5">
@@ -685,10 +713,18 @@
         <div class="p-6 overflow-y-auto space-y-5">
             <form action="{{ route('guru.distribusi.destination.store') }}" method="POST" class="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
                 @csrf
+                <input type="hidden" name="_form_type" value="destination">
+                @php $isDestFormOld = old('_form_type') === 'destination'; @endphp
                 <span class="text-xs font-bold text-slate-800 block">Tambah Tujuan Baru</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input type="text" name="name" required placeholder="Nama Tujuan (mis. Bazar Sekolah)" class="px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white outline-none">
-                    <input type="text" name="description" placeholder="Keterangan singkat (opsional)" class="px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white outline-none">
+                    <div>
+                        <input type="text" name="name" required value="{{ $isDestFormOld ? old('name') : '' }}" placeholder="Nama Tujuan (mis. Bazar Sekolah)" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDestFormOld && $errors->has('name') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} outline-none">
+                        @if($isDestFormOld) @error('name') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
+                    </div>
+                    <div>
+                        <input type="text" name="description" value="{{ $isDestFormOld ? old('description') : '' }}" placeholder="Keterangan singkat (opsional)" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isDestFormOld && $errors->has('description') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white' }} outline-none">
+                        @if($isDestFormOld) @error('description') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
+                    </div>
                 </div>
                 <div class="flex justify-end">
                     <button type="submit" class="px-3.5 py-2 bg-[#1E372C] hover:bg-[#15271F] text-white text-xs font-bold rounded-xl cursor-pointer">
@@ -741,13 +777,13 @@
     }
 
     // Modal 1: Distribute
-    function openDistributeModal(preselectProdId = null) {
+    function openDistributeModal(preselectProdId = null, preserveOld = false) {
         const modal = document.getElementById('distributeModal');
         const select = document.getElementById('dist_production_id');
         if (preselectProdId && select) {
             select.value = String(preselectProdId);
         }
-        onProductionSelectChange();
+        onProductionSelectChange(preserveOld);
         toggleCustomDestination();
         modal?.classList.remove('hidden');
     }
@@ -756,7 +792,7 @@
         document.getElementById('distributeModal')?.classList.add('hidden');
     }
 
-    function onProductionSelectChange() {
+    function onProductionSelectChange(preserveOld = false) {
         const select = document.getElementById('dist_production_id');
         if (!select) return;
         const opt = select.options[select.selectedIndex];
@@ -777,13 +813,13 @@
 
         if (studentInput) studentInput.value = student;
         if (remHint) remHint.textContent = 'Sisa stok: ' + remaining + ' unit';
-        if (qtyInput) {
+        if (qtyInput && !preserveOld) {
             qtyInput.max = remaining;
             if (parseInt(qtyInput.value || '0', 10) > remaining || !qtyInput.value) {
                 qtyInput.value = remaining;
             }
         }
-        if (priceInput && (priceInput.value === '0' || priceInput.value === '')) {
+        if (priceInput && !preserveOld && (priceInput.value === '0' || priceInput.value === '')) {
             priceInput.value = suggestedPrice;
         }
     }
@@ -807,11 +843,20 @@
     function openRecordSaleModal(data) {
         const modal = document.getElementById('recordSaleModal');
         const form = document.getElementById('recordSaleForm');
-        form.action = '{{ url("/guru/distribusi") }}/' + data.id + '/penjualan';
+        const actionUrl = '{{ url("/guru/distribusi") }}/' + data.id + '/penjualan';
+        const subtitle = data.recipe + ' — ' + data.destination + ' (Siswa: ' + data.student + ')';
+        const remainingLabel = data.remaining + ' unit';
+        const plannedLabel = formatRupiah(data.unit_price);
 
-        document.getElementById('sale_modal_subtitle').textContent = data.recipe + ' — ' + data.destination + ' (Siswa: ' + data.student + ')';
-        document.getElementById('sale_remaining_badge').textContent = data.remaining + ' unit';
-        document.getElementById('sale_planned_price_badge').textContent = formatRupiah(data.unit_price);
+        form.action = actionUrl;
+        document.getElementById('sale_action_input').value = actionUrl;
+        document.getElementById('sale_subtitle_input').value = subtitle;
+        document.getElementById('sale_remaining_input').value = remainingLabel;
+        document.getElementById('sale_planned_price_input').value = plannedLabel;
+
+        document.getElementById('sale_modal_subtitle').textContent = subtitle;
+        document.getElementById('sale_remaining_badge').textContent = remainingLabel;
+        document.getElementById('sale_planned_price_badge').textContent = plannedLabel;
 
         const actualPriceInput = document.getElementById('sale_actual_price');
         const soldInput = document.getElementById('sale_qty_sold');
@@ -889,8 +934,20 @@
         document.getElementById('destinationsModal')?.classList.add('hidden');
     }
 
-    // Auto-open distribute modal if ?production_id= was passed
-    @if(request('production_id'))
+    // Auto-open distribute modal if ?production_id= was passed or reopen modal on validation/submit error
+    @if(($errors->any() || session('error')) && old('_form_type'))
+        document.addEventListener('DOMContentLoaded', () => {
+            const formType = @json(old('_form_type'));
+            if (formType === 'distribute') {
+                openDistributeModal(null, true);
+            } else if (formType === 'record_sale') {
+                recalcExpectedSale(false);
+                document.getElementById('recordSaleModal')?.classList.remove('hidden');
+            } else if (formType === 'destination') {
+                openDestinationsModal();
+            }
+        });
+    @elseif(request('production_id'))
         document.addEventListener('DOMContentLoaded', () => openDistributeModal({{ (int) request('production_id') }}));
     @endif
 </script>

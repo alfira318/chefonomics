@@ -138,7 +138,7 @@
                                        value="{{ old('judul_resep', $mode === 'edit' ? $resep->judul_resep : '') }}" 
                                        required 
                                        placeholder="Contoh: Beef Rendang Klasik Padang" 
-                                       class="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs font-medium">
+                                       class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs font-medium border {{ $errors->has('judul_resep') ? 'border-rose-400 bg-rose-50/30' : 'border-gray-200 bg-white' }}">
                                 @error('judul_resep')
                                     <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
                                 @enderror
@@ -155,7 +155,7 @@
                                         <select id="kategori_resep_id" 
                                                 name="kategori_resep_id" 
                                                 required 
-                                                class="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs appearance-none pr-8">
+                                                class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs appearance-none pr-8 border {{ $errors->has('kategori_resep_id') ? 'border-rose-400 bg-rose-50/30' : 'border-gray-200 bg-white' }}">
                                             <option value="" disabled {{ old('kategori_resep_id', $resep->kategori_resep_id) ? '' : 'selected' }}>Pilih Kategori Menu</option>
                                             @foreach($kategoriResep as $kategori)
                                                 <option value="{{ $kategori->id }}" {{ old('kategori_resep_id', $resep->kategori_resep_id) == $kategori->id ? 'selected' : '' }}>
@@ -185,7 +185,7 @@
                                                required 
                                                placeholder="Contoh: 4"
                                                oninput="updateSummary()" 
-                                               class="w-full pl-3.5 pr-20 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs font-semibold">
+                                               class="w-full pl-3.5 pr-20 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs font-semibold border {{ $errors->has('porsi') ? 'border-rose-400 bg-rose-50/30' : 'border-gray-200 bg-white' }}">
                                         <span class="absolute right-3 text-xs text-gray-500 font-medium pointer-events-none">
                                             Porsi Saji
                                         </span>
@@ -205,7 +205,7 @@
                                           name="deskripsi" 
                                           rows="3" 
                                           placeholder="Tuliskan catatan singkat mengenai karakteristik, teknik memasak, atau panduan penyajian resep..." 
-                                          class="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs leading-relaxed">{{ old('deskripsi', $mode === 'edit' ? $resep->deskripsi : '') }}</textarea>
+                                          class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition shadow-xs leading-relaxed border {{ $errors->has('deskripsi') ? 'border-rose-400 bg-rose-50/30' : 'border-gray-200 bg-white' }}">{{ old('deskripsi', $mode === 'edit' ? $resep->deskripsi : '') }}</textarea>
                                 @error('deskripsi')
                                     <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
                                 @enderror
@@ -310,7 +310,7 @@
                     <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-slate-700 text-xs font-semibold rounded-xl transition shadow-xs">
                         Batal
                     </a>
-                    <button type="submit" class="px-6 py-2.5 bg-[#1E372C] hover:bg-[#15271F] text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-xs">
+                    <button type="submit" class="px-6 py-2.5 bg-[#1E372C] hover:bg-[#15271F] text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-xs cursor-pointer">
                         <i class="fa-solid fa-receipt"></i>
                         <span>Simpan Resep & Perkiraan Biaya</span>
                     </button>
@@ -400,14 +400,6 @@
                             Perkiraan total harga ini masih dapat mengalami penyesuaian karena fluktuasi pasar sebelum resep ini di-acc oleh Guru.
                         </span>
                     </div>
-
-                    <!-- TOMBOL CTA UTAMA -->
-                    <button type="button" 
-                            onclick="document.getElementById('form-resep').submit()" 
-                            class="w-full py-2.5 bg-[#1E372C] hover:bg-[#15271F] text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
-                        <i class="fa-solid fa-receipt"></i>
-                        <span>Simpan Resep & Biaya</span>
-                    </button>
                 </div>
 
             </div>
@@ -419,12 +411,55 @@
 @endsection
 
 @push('scripts')
+@php
+    $hasOldBahan = old('bahan_id') !== null || old('takaran') !== null || old('satuan_id') !== null;
+    $resolvedDetails = $existingDetails;
+    if ($hasOldBahan) {
+        $oldBahanIds = old('bahan_id', []);
+        $oldTakarans = old('takaran', []);
+        $oldSatuanIds = old('satuan_id', []);
+        $maxRow = max(count($oldBahanIds), count($oldTakarans), count($oldSatuanIds));
+        $resolvedDetails = [];
+        for ($i = 0; $i < $maxRow; $i++) {
+            $resolvedDetails[] = [
+                'bahan_id' => $oldBahanIds[$i] ?? null,
+                'takaran' => $oldTakarans[$i] ?? '',
+                'satuan_id' => $oldSatuanIds[$i] ?? null,
+            ];
+        }
+    }
+
+    $hasOldInstruksi = old('instruksi') !== null || old('judul_langkah') !== null;
+    $resolvedInstruksi = $existingInstruksi;
+    if ($hasOldInstruksi) {
+        $oldJuduls = old('judul_langkah', []);
+        $oldDeskripsis = old('instruksi', []);
+        $maxStep = max(count($oldJuduls), count($oldDeskripsis));
+        $resolvedInstruksi = [];
+        for ($i = 0; $i < $maxStep; $i++) {
+            $resolvedInstruksi[] = [
+                'judul_langkah' => $oldJuduls[$i] ?? '',
+                'deskripsi' => $oldDeskripsis[$i] ?? '',
+            ];
+        }
+    }
+@endphp
 <script>
-    // Master data dari database
+    // Master data dari database (mempertahankan input old() saat validasi gagal)
     const MASTER_BAHAN = @json($bahanBakuList);
     const MASTER_SATUAN = @json($satuanList);
-    const EXISTING_DETAILS = @json($existingDetails);
-    const EXISTING_INSTRUKSI = @json($existingInstruksi);
+    const EXISTING_DETAILS = @json($resolvedDetails);
+    const EXISTING_INSTRUKSI = @json($resolvedInstruksi);
+    const VALIDATION_ERRORS = @json(isset($errors) ? $errors->messages() : []);
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
 
     // Kamus faktor konversi satuan
     const WEIGHT_UNITS = {
@@ -518,7 +553,7 @@
     // ==========================================
     // MANAJEMEN BAHAN BAKU DINAMIS
     // ==========================================
-    function addBahanRow(initialData = null) {
+    function addBahanRow(initialData = null, rowIndex = null) {
         bahanCounter++;
         const tbody = document.getElementById('tbody-bahan');
 
@@ -527,43 +562,52 @@
         tr.id = rowId;
         tr.className = 'hover:bg-gray-50/50 transition';
 
-        let bahanOptions = '<option value="" disabled selected>-- Pilih Bahan Baku --</option>';
+        const bahanErr = rowIndex !== null ? (VALIDATION_ERRORS['bahan_id.' + rowIndex]?.[0] || '') : '';
+        const takaranErr = rowIndex !== null ? (VALIDATION_ERRORS['takaran.' + rowIndex]?.[0] || '') : '';
+        const satuanErr = rowIndex !== null ? (VALIDATION_ERRORS['satuan_id.' + rowIndex]?.[0] || '') : '';
+
+        const hasBahanVal = initialData && initialData.bahan_id !== null && initialData.bahan_id !== '';
+        let bahanOptions = `<option value="" disabled ${hasBahanVal ? '' : 'selected'}>-- Pilih Bahan Baku --</option>`;
         MASTER_BAHAN.forEach(b => {
             const isSelected = initialData && initialData.bahan_id == b.id ? 'selected' : '';
-            bahanOptions += `<option value="${b.id}" data-nama="${b.nama_bahan}" data-harga="${b.harga_beli}" data-kuantitas="${b.kuantitas_beli}" data-satuan-id="${b.satuan_id}" data-satuan-simbol="${b.satuan_simbol}" ${isSelected}>${b.nama_bahan}</option>`;
+            bahanOptions += `<option value="${b.id}" data-nama="${escapeHtml(b.nama_bahan)}" data-harga="${b.harga_beli}" data-kuantitas="${b.kuantitas_beli}" data-satuan-id="${b.satuan_id}" data-satuan-simbol="${escapeHtml(b.satuan_simbol)}" ${isSelected}>${escapeHtml(b.nama_bahan)}</option>`;
         });
 
-        let satuanOptions = '<option value="" disabled selected>-- Satuan --</option>';
+        const hasSatuanVal = initialData && initialData.satuan_id !== null && initialData.satuan_id !== '';
+        let satuanOptions = `<option value="" disabled ${hasSatuanVal ? '' : 'selected'}>-- Satuan --</option>`;
         MASTER_SATUAN.forEach(s => {
             const isSelected = initialData && initialData.satuan_id == s.id ? 'selected' : '';
-            satuanOptions += `<option value="${s.id}" data-simbol="${s.simbol}" ${isSelected}>${s.simbol}</option>`;
+            satuanOptions += `<option value="${s.id}" data-simbol="${escapeHtml(s.simbol)}" ${isSelected}>${escapeHtml(s.simbol)}</option>`;
         });
 
-        const initialTakaran = initialData ? initialData.takaran : '';
+        const initialTakaran = (initialData && initialData.takaran !== undefined && initialData.takaran !== null) ? initialData.takaran : '';
 
         tr.innerHTML = `
-            <td class="py-2.5 px-3">
-                <select name="bahan_id[]" required onchange="handleBahanSelect('${rowId}')" class="bahan-select w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] shadow-xs font-medium">
+            <td class="py-2.5 px-3 align-top">
+                <select name="bahan_id[]" required onchange="handleBahanSelect('${rowId}')" class="bahan-select w-full px-2.5 py-1.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] shadow-xs font-medium border ${bahanErr ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white'}">
                     ${bahanOptions}
                 </select>
+                ${bahanErr ? `<p class="text-[10px] text-rose-600 mt-1 font-medium">${escapeHtml(bahanErr)}</p>` : ''}
             </td>
-            <td class="py-2.5 px-2 text-center">
-                <input type="number" step="any" min="0.0001" name="takaran[]" value="${initialTakaran}" placeholder="0" required oninput="calculateRow('${rowId}')" class="takaran-input w-24 text-center px-2 py-1.5 bg-white border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] shadow-xs font-semibold">
+            <td class="py-2.5 px-2 text-center align-top">
+                <input type="number" step="any" min="0.0001" name="takaran[]" value="${escapeHtml(initialTakaran)}" placeholder="0" required oninput="calculateRow('${rowId}')" class="takaran-input w-24 text-center px-2 py-1.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] shadow-xs font-semibold border ${takaranErr ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white'}">
+                ${takaranErr ? `<p class="text-[10px] text-rose-600 mt-1 font-medium">${escapeHtml(takaranErr)}</p>` : ''}
             </td>
-            <td class="py-2.5 px-2">
-                <select name="satuan_id[]" required onchange="calculateRow('${rowId}')" class="satuan-select w-full px-2 py-1.5 bg-white border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] shadow-xs">
+            <td class="py-2.5 px-2 align-top">
+                <select name="satuan_id[]" required onchange="calculateRow('${rowId}')" class="satuan-select w-full px-2 py-1.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1E372C] shadow-xs border ${satuanErr ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-white'}">
                     ${satuanOptions}
                 </select>
+                ${satuanErr ? `<p class="text-[10px] text-rose-600 mt-1 font-medium">${escapeHtml(satuanErr)}</p>` : ''}
             </td>
-            <td class="py-2.5 px-2 text-right">
+            <td class="py-2.5 px-2 text-right align-top pt-3.5">
                 <div class="harga-acuan-badge font-semibold text-gray-500 text-[11px]">-</div>
             </td>
-            <td class="py-2.5 px-3 text-right">
+            <td class="py-2.5 px-3 text-right align-top pt-3.5">
                 <div class="subtotal-display font-bold text-slate-900 text-xs">Rp 0</div>
                 <input type="hidden" class="subtotal-value" value="0">
                 <input type="hidden" class="row-bahan-name" value="">
             </td>
-            <td class="py-2.5 px-2 text-center">
+            <td class="py-2.5 px-2 text-center align-top pt-3">
                 <button type="button" onclick="removeBahanRow('${rowId}')" class="w-7 h-7 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition" title="Hapus bahan">
                     <i class="fa-regular fa-trash-can text-xs"></i>
                 </button>
@@ -572,8 +616,8 @@
 
         tbody.appendChild(tr);
 
-        if (initialData) {
-            handleBahanSelect(rowId, false);
+        if (initialData && hasBahanVal) {
+            handleBahanSelect(rowId, !hasSatuanVal);
             calculateRow(rowId);
         }
 
@@ -662,12 +706,13 @@
     // ==========================================
     // MANAJEMEN LANGKAH PEMBUATAN DINAMIS
     // ==========================================
-    function addInstruksiRow(judul = '', deskripsi = '') {
+    function addInstruksiRow(judul = '', deskripsi = '', stepIndex = null) {
         instruksiCounter++;
         const container = document.getElementById('instruksi-container');
+        const stepErr = stepIndex !== null ? (VALIDATION_ERRORS['instruksi.' + stepIndex]?.[0] || '') : '';
 
         const card = document.createElement('div');
-        card.className = 'instruksi-card p-4 bg-[#FBFDFB] border border-gray-200 rounded-xl flex gap-3.5 items-start transition hover:border-gray-300 relative';
+        card.className = `instruksi-card p-4 rounded-xl flex gap-3.5 items-start transition relative border ${stepErr ? 'bg-rose-50/40 border-rose-400' : 'bg-[#FBFDFB] border-gray-200 hover:border-gray-300'}`;
 
         card.innerHTML = `
             <div class="w-7 h-7 rounded-full bg-[#1E372C] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 step-number">
@@ -677,9 +722,8 @@
                 <div class="flex items-center justify-between gap-2">
                     <input type="text" 
                            name="judul_langkah[]" 
-                           value="${judul}" 
                            placeholder="Judul Tahapan (Contoh: Persiapan Bumbu Halus)" 
-                           class="w-full font-bold text-xs text-slate-900 border-0 border-b border-transparent hover:border-gray-300 focus:border-[#1E372C] focus:ring-0 p-0 bg-transparent transition">
+                           class="judul-langkah-input w-full font-bold text-xs text-slate-900 border-0 border-b border-transparent hover:border-gray-300 focus:border-[#1E372C] focus:ring-0 p-0 bg-transparent transition">
                     <button type="button" onclick="removeInstruksiRow(this)" class="w-6 h-6 text-gray-400 hover:text-red-600 flex items-center justify-center transition" title="Hapus langkah">
                         <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
@@ -688,9 +732,13 @@
                           rows="2" 
                           required 
                           placeholder="Masukkan instruksi atau penjelasan langkah memasak ini..." 
-                          class="w-full text-xs text-gray-700 placeholder-gray-400 border-0 focus:ring-0 p-0 bg-transparent resize-y leading-relaxed">${deskripsi}</textarea>
+                          class="instruksi-textarea w-full text-xs text-gray-700 placeholder-gray-400 border-0 focus:ring-0 p-0 bg-transparent resize-y leading-relaxed"></textarea>
+                ${stepErr ? `<p class="text-[10px] text-rose-600 font-medium">${escapeHtml(stepErr)}</p>` : ''}
             </div>
         `;
+
+        card.querySelector('.judul-langkah-input').value = judul || '';
+        card.querySelector('.instruksi-textarea').value = deskripsi || '';
 
         container.appendChild(card);
         reindexInstruksi();
@@ -764,17 +812,17 @@
     // ==========================================
     document.addEventListener('DOMContentLoaded', function() {
         if (EXISTING_DETAILS && EXISTING_DETAILS.length > 0) {
-            EXISTING_DETAILS.forEach(item => addBahanRow(item));
+            EXISTING_DETAILS.forEach((item, idx) => addBahanRow(item, idx));
         } else {
             // Mulai bersih: sediakan 1 baris bahan kosong siap dipilih oleh pengguna
-            addBahanRow();
+            addBahanRow(null, 0);
         }
 
         if (EXISTING_INSTRUKSI && EXISTING_INSTRUKSI.length > 0) {
-            EXISTING_INSTRUKSI.forEach(item => addInstruksiRow(item.judul_langkah || '', item.deskripsi || ''));
+            EXISTING_INSTRUKSI.forEach((item, idx) => addInstruksiRow(item.judul_langkah || '', item.deskripsi || '', idx));
         } else {
             // Mulai bersih: sediakan 1 langkah awal kosong tanpa teks dummy
-            addInstruksiRow('', '');
+            addInstruksiRow('', '', 0);
         }
 
         updateSummary();

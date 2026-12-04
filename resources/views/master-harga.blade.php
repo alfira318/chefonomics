@@ -53,6 +53,21 @@
         </div>
     </div>
 
+    <!-- VALIDATION ERRORS ALERT -->
+    @if (isset($errors) && $errors->any())
+        <div class="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs space-y-1 shadow-xs">
+            <div class="font-bold flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Periksa kembali input formulir Anda:</span>
+            </div>
+            <ul class="list-disc pl-5 space-y-0.5 text-[11px]">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <!-- 3. RINGKASAN STATISTIK (3 Cards) -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         
@@ -414,39 +429,51 @@
         </div>
         <form action="{{ route('master-harga.ajukan-baru') }}" method="POST" class="p-6 space-y-4">
             @csrf
+            <input type="hidden" name="_form_type" value="ajukan_baru">
+            @php $isAjukanBaruOld = old('_form_type') === 'ajukan_baru'; @endphp
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bahan <span class="text-red-500">*</span></label>
-                <input type="text" name="nama_bahan" required class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200">
+                <input type="text" name="nama_bahan" required value="{{ $isAjukanBaruOld ? old('nama_bahan') : '' }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isAjukanBaruOld && $errors->has('nama_bahan') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">
+                @if($isAjukanBaruOld) @error('nama_bahan') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kategori <span class="text-red-500">*</span></label>
-                    <select name="kategori_bahan_id" required class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200">
+                    <select name="kategori_bahan_id" required class="w-full px-3 py-2 text-xs rounded-xl border {{ $isAjukanBaruOld && $errors->has('kategori_bahan_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">
                         <option value="">-- Pilih --</option>
-                        @foreach($kategoriList as $kategori)<option value="{{ $kategori->id }}">{{ $kategori->nama_kategori }}</option>@endforeach
+                        @foreach($kategoriList as $kategori)
+                            <option value="{{ $kategori->id }}" {{ $isAjukanBaruOld && old('kategori_bahan_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>
+                        @endforeach
                     </select>
+                    @if($isAjukanBaruOld) @error('kategori_bahan_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Satuan <span class="text-red-500">*</span></label>
-                    <select name="satuan_id" required class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200">
+                    <select name="satuan_id" required class="w-full px-3 py-2 text-xs rounded-xl border {{ $isAjukanBaruOld && $errors->has('satuan_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">
                         <option value="">-- Pilih --</option>
-                        @foreach($satuanList as $satuan)<option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }} ({{ $satuan->simbol }})</option>@endforeach
+                        @foreach($satuanList as $satuan)
+                            <option value="{{ $satuan->id }}" {{ $isAjukanBaruOld && old('satuan_id') == $satuan->id ? 'selected' : '' }}>{{ $satuan->nama_satuan }} ({{ $satuan->simbol }})</option>
+                        @endforeach
                     </select>
+                    @if($isAjukanBaruOld) @error('satuan_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kuantitas</label>
-                    <input type="number" name="kuantitas" value="1" min="0.01" step="0.01" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200">
+                    <input type="number" name="kuantitas" value="{{ $isAjukanBaruOld ? old('kuantitas', 1) : 1 }}" min="0.01" step="0.01" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isAjukanBaruOld && $errors->has('kuantitas') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">
+                    @if($isAjukanBaruOld) @error('kuantitas') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Harga Diajukan (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" name="harga_diajukan" required min="0" step="100" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200">
+                    <input type="number" name="harga_diajukan" required value="{{ $isAjukanBaruOld ? old('harga_diajukan') : '' }}" min="0" step="100" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isAjukanBaruOld && $errors->has('harga_diajukan') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">
+                    @if($isAjukanBaruOld) @error('harga_diajukan') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan</label>
-                <textarea name="catatan_siswa" maxlength="500" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200"></textarea>
+                <textarea name="catatan_siswa" maxlength="500" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isAjukanBaruOld && $errors->has('catatan_siswa') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">{{ $isAjukanBaruOld ? old('catatan_siswa') : '' }}</textarea>
+                @if($isAjukanBaruOld) @error('catatan_siswa') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div class="pt-3 border-t border-gray-100 flex justify-end gap-2.5">
                 <button type="button" onclick="closeAjukanBaruModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 rounded-xl">Batal</button>
@@ -460,21 +487,28 @@
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-200">
         <div class="px-6 py-4 border-b border-gray-200">
             <h3 class="font-bold text-sm text-slate-900">Ajukan Perubahan Harga</h3>
-            <p id="pengajuanHargaNama" class="text-[11px] text-gray-500 mt-1"></p>
+            <p id="pengajuanHargaNama" class="text-[11px] text-gray-500 mt-1">{{ old('_form_type') === 'pengajuan_harga' ? old('_pengajuan_nama') : '' }}</p>
         </div>
-        <form id="pengajuanHargaForm" action="" method="POST" class="p-6 space-y-4">
+        <form id="pengajuanHargaForm" action="{{ old('_form_type') === 'pengajuan_harga' ? old('_pengajuan_action') : '' }}" method="POST" class="p-6 space-y-4">
             @csrf
+            <input type="hidden" name="_form_type" value="pengajuan_harga">
+            <input type="hidden" name="_pengajuan_action" id="pengajuan_action_input" value="{{ old('_pengajuan_action') }}">
+            <input type="hidden" name="_pengajuan_nama" id="pengajuan_nama_input" value="{{ old('_pengajuan_nama') }}">
+            <input type="hidden" name="_pengajuan_harga_lama" id="pengajuan_harga_lama_input" value="{{ old('_pengajuan_harga_lama') }}">
+            @php $isPengajuanOld = old('_form_type') === 'pengajuan_harga'; @endphp
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Harga Lama</label>
-                <div id="pengajuanHargaLama" class="px-3 py-2 text-xs rounded-xl border border-gray-100 bg-gray-50 text-gray-500"></div>
+                <div id="pengajuanHargaLama" class="px-3 py-2 text-xs rounded-xl border border-gray-100 bg-gray-50 text-gray-500">{{ $isPengajuanOld ? old('_pengajuan_harga_lama') : '' }}</div>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Harga Diajukan (Rp) <span class="text-red-500">*</span></label>
-                <input type="number" name="harga_diajukan" id="pengajuanHargaBaru" required min="0" step="100" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200">
+                <input type="number" name="harga_diajukan" id="pengajuanHargaBaru" required min="0" step="100" value="{{ $isPengajuanOld ? old('harga_diajukan') : '' }}" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isPengajuanOld && $errors->has('harga_diajukan') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">
+                @if($isPengajuanOld) @error('harga_diajukan') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan</label>
-                <textarea name="catatan_siswa" maxlength="500" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border border-gray-200"></textarea>
+                <textarea name="catatan_siswa" maxlength="500" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border {{ $isPengajuanOld && $errors->has('catatan_siswa') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }}">{{ $isPengajuanOld ? old('catatan_siswa') : '' }}</textarea>
+                @if($isPengajuanOld) @error('catatan_siswa') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
             <div class="pt-3 border-t border-gray-100 flex justify-end gap-2.5">
                 <button type="button" onclick="closePengajuanHargaModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 rounded-xl">Batal</button>
@@ -510,6 +544,8 @@
         <!-- Modal Body Form -->
         <form action="{{ route('master-harga.store') }}" method="POST" class="p-6 space-y-4">
             @csrf
+            <input type="hidden" name="_form_type" value="tambah_harga">
+            @php $isTambahOld = old('_form_type') === 'tambah_harga'; @endphp
             
             <!-- Nama Bahan -->
             <div>
@@ -519,10 +555,12 @@
                 <input 
                     type="text" 
                     name="nama_bahan" 
+                    value="{{ $isTambahOld ? old('nama_bahan') : '' }}"
                     required 
                     placeholder="Contoh: Tepung Terigu Protein Sedang"
-                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
+                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isTambahOld && $errors->has('nama_bahan') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
                 />
+                @if($isTambahOld) @error('nama_bahan') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Kode SKU -->
@@ -533,9 +571,11 @@
                 <input 
                     type="text" 
                     name="kode_sku" 
+                    value="{{ $isTambahOld ? old('kode_sku') : '' }}"
                     placeholder="Contoh: ING-FLO-100"
-                    class="w-full px-3 py-2 text-xs text-slate-800 font-mono rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition uppercase"
+                    class="w-full px-3 py-2 text-xs text-slate-800 font-mono rounded-xl border {{ $isTambahOld && $errors->has('kode_sku') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition uppercase"
                 />
+                @if($isTambahOld) @error('kode_sku') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Grid: Kategori & Satuan -->
@@ -548,13 +588,14 @@
                     <select 
                         name="kategori_bahan_id" 
                         required
-                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
+                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isTambahOld && $errors->has('kategori_bahan_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
                     >
                         <option value="">-- Pilih Kategori --</option>
                         @foreach($kategoriList as $kategori)
-                            <option value="{{ $kategori->id }}">{{ $kategori->nama_kategori }}</option>
+                            <option value="{{ $kategori->id }}" {{ $isTambahOld && old('kategori_bahan_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>
                         @endforeach
                     </select>
+                    @if($isTambahOld) @error('kategori_bahan_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
 
                 <!-- Satuan -->
@@ -565,13 +606,14 @@
                     <select 
                         name="satuan_id" 
                         required
-                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
+                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isTambahOld && $errors->has('satuan_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
                     >
                         <option value="">-- Pilih Satuan --</option>
                         @foreach($satuanList as $satuan)
-                            <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }} ({{ $satuan->simbol }})</option>
+                            <option value="{{ $satuan->id }}" {{ $isTambahOld && old('satuan_id') == $satuan->id ? 'selected' : '' }}>{{ $satuan->nama_satuan }} ({{ $satuan->simbol }})</option>
                         @endforeach
                     </select>
+                    @if($isTambahOld) @error('satuan_id') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
@@ -589,13 +631,15 @@
                         <input 
                             type="number" 
                             name="harga_beli" 
+                            value="{{ $isTambahOld ? old('harga_beli') : '' }}"
                             min="0" 
                             step="100" 
                             required 
                             placeholder="220000"
-                            class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
+                            class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isTambahOld && $errors->has('harga_beli') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
                         />
                     </div>
+                    @if($isTambahOld) @error('harga_beli') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
 
                 <!-- Status -->
@@ -606,10 +650,10 @@
                     <select 
                         name="status" 
                         required
-                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
+                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isTambahOld && $errors->has('status') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
                     >
-                        <option value="aktif">Aktif</option>
-                        <option value="perlu_ditinjau">Perlu Ditinjau</option>
+                        <option value="aktif" {{ (!$isTambahOld || old('status') === 'aktif') ? 'selected' : '' }}>Aktif</option>
+                        <option value="perlu_ditinjau" {{ $isTambahOld && old('status') === 'perlu_ditinjau' ? 'selected' : '' }}>Perlu Ditinjau</option>
                     </select>
                 </div>
             </div>
@@ -659,9 +703,12 @@
         </div>
 
         <!-- Modal Body Form -->
-        <form id="editForm" action="" method="POST" class="p-6 space-y-4">
+        <form id="editForm" action="{{ old('_form_type') === 'edit_harga' ? old('_edit_action') : '' }}" method="POST" class="p-6 space-y-4">
             @csrf
             @method('PUT')
+            <input type="hidden" name="_form_type" value="edit_harga">
+            <input type="hidden" name="_edit_action" id="edit_action_input" value="{{ old('_edit_action') }}">
+            @php $isEditHargaOld = old('_form_type') === 'edit_harga'; @endphp
             
             <!-- Nama Bahan -->
             <div>
@@ -672,9 +719,11 @@
                     type="text" 
                     name="nama_bahan" 
                     id="edit_nama_bahan"
+                    value="{{ $isEditHargaOld ? old('nama_bahan') : '' }}"
                     required 
-                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
+                    class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isEditHargaOld && $errors->has('nama_bahan') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
                 />
+                @if($isEditHargaOld) @error('nama_bahan') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Kode SKU -->
@@ -686,8 +735,10 @@
                     type="text" 
                     name="kode_sku" 
                     id="edit_kode_sku"
-                    class="w-full px-3 py-2 text-xs text-slate-800 font-mono rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition uppercase"
+                    value="{{ $isEditHargaOld ? old('kode_sku') : '' }}"
+                    class="w-full px-3 py-2 text-xs text-slate-800 font-mono rounded-xl border {{ $isEditHargaOld && $errors->has('kode_sku') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition uppercase"
                 />
+                @if($isEditHargaOld) @error('kode_sku') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Grid: Kategori & Satuan -->
@@ -701,10 +752,10 @@
                         name="kategori_bahan_id" 
                         id="edit_kategori_bahan_id"
                         required
-                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
+                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isEditHargaOld && $errors->has('kategori_bahan_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
                     >
                         @foreach($kategoriList as $kategori)
-                            <option value="{{ $kategori->id }}">{{ $kategori->nama_kategori }}</option>
+                            <option value="{{ $kategori->id }}" {{ $isEditHargaOld && old('kategori_bahan_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -718,10 +769,10 @@
                         name="satuan_id" 
                         id="edit_satuan_id"
                         required
-                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
+                        class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isEditHargaOld && $errors->has('satuan_id') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
                     >
                         @foreach($satuanList as $satuan)
-                            <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }} ({{ $satuan->simbol }})</option>
+                            <option value="{{ $satuan->id }}" {{ $isEditHargaOld && old('satuan_id') == $satuan->id ? 'selected' : '' }}>{{ $satuan->nama_satuan }} ({{ $satuan->simbol }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -742,12 +793,14 @@
                             type="number" 
                             name="harga_beli" 
                             id="edit_harga_beli"
+                            value="{{ $isEditHargaOld ? old('harga_beli') : '' }}"
                             min="0" 
                             step="100" 
                             required 
-                            class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
+                            class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 rounded-xl border {{ $isEditHargaOld && $errors->has('harga_beli') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200' }} focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition"
                         />
                     </div>
+                    @if($isEditHargaOld) @error('harga_beli') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
 
                 <!-- Status -->
@@ -761,8 +814,8 @@
                         required
                         class="w-full px-3 py-2 text-xs text-slate-800 rounded-xl border border-gray-200 focus:outline-hidden focus:border-[#1E372C] focus:ring-1 focus:ring-[#1E372C] transition bg-white"
                     >
-                        <option value="aktif">Aktif</option>
-                        <option value="perlu_ditinjau">Perlu Ditinjau</option>
+                        <option value="aktif" {{ (!$isEditHargaOld || old('status') === 'aktif') ? 'selected' : '' }}>Aktif</option>
+                        <option value="perlu_ditinjau" {{ $isEditHargaOld && old('status') === 'perlu_ditinjau' ? 'selected' : '' }}>Perlu Ditinjau</option>
                     </select>
                 </div>
             </div>
@@ -801,9 +854,14 @@
         document.body.classList.remove('overflow-hidden');
     }
     function openPengajuanHargaModal(data) {
-        document.getElementById('pengajuanHargaForm').action = "{{ url('/master-harga/pengajuan/perubahan-harga') }}/" + data.id;
+        const actionUrl = "{{ url('/master-harga/pengajuan/perubahan-harga') }}/" + data.id;
+        const oldHargaLama = 'Rp ' + Number(data.harga_beli).toLocaleString('id-ID');
+        document.getElementById('pengajuanHargaForm').action = actionUrl;
+        document.getElementById('pengajuan_action_input').value = actionUrl;
+        document.getElementById('pengajuan_nama_input').value = data.nama_bahan || '';
+        document.getElementById('pengajuan_harga_lama_input').value = oldHargaLama;
         document.getElementById('pengajuanHargaNama').textContent = data.nama_bahan;
-        document.getElementById('pengajuanHargaLama').textContent = 'Rp ' + Number(data.harga_beli).toLocaleString('id-ID');
+        document.getElementById('pengajuanHargaLama').textContent = oldHargaLama;
         document.getElementById('pengajuanHargaBaru').value = data.harga_beli;
         document.getElementById('modalPengajuanHarga').classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
@@ -830,9 +888,11 @@
     function openEditModal(data) {
         const modal = document.getElementById('modalEdit');
         const form = document.getElementById('editForm');
+        const actionUrl = "{{ url('/master-harga') }}/" + data.id;
         
         // Atur action form ke route update
-        form.action = "{{ url('/master-harga') }}/" + data.id;
+        form.action = actionUrl;
+        document.getElementById('edit_action_input').value = actionUrl;
 
         // Isi form dengan data
         document.getElementById('edit_nama_bahan').value = data.nama_bahan || '';
@@ -891,5 +951,23 @@
             closePengajuanHargaModal();
         }
     });
+
+    // 6. Auto-reopen modal with old() data if validation/submit failed
+    @if(($errors->any() || session('error')) && old('_form_type'))
+        document.addEventListener('DOMContentLoaded', function() {
+            const formType = @json(old('_form_type'));
+            if (formType === 'ajukan_baru') {
+                openAjukanBaruModal();
+            } else if (formType === 'pengajuan_harga') {
+                document.getElementById('modalPengajuanHarga')?.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            } else if (formType === 'tambah_harga') {
+                openTambahModal();
+            } else if (formType === 'edit_harga') {
+                document.getElementById('modalEdit')?.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+        });
+    @endif
 </script>
 @endpush

@@ -72,7 +72,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
                 <input type="text" name="name" value="{{ old('name') }}" placeholder="Maya Anindita"
-                    class="w-full px-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('name') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                 @error('name') 
                     <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> 
                 @enderror
@@ -83,7 +83,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
                     <input type="text" name="username" value="{{ old('username') }}" placeholder="alfi"
-                        class="w-full px-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('username') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                     @error('username')
                         <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span>
                     @enderror
@@ -92,7 +92,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Email Siswa</label>
                     <input type="email" name="email" value="{{ old('email') }}" placeholder="siswa@sekolah.sch.id"
-                        class="w-full px-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('email') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                     @error('email')
                         <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span>
                     @enderror
@@ -103,7 +103,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp / Telepon</label>
                 <input type="text" name="phone" value="{{ old('phone') }}" placeholder="081234567890"
-                    class="w-full px-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('phone') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                 @error('phone') 
                     <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> 
                 @enderror
@@ -115,7 +115,7 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi</label>
                     <div class="relative">
                         <input type="password" id="password" name="password" placeholder="••••••••"
-                            class="w-full pl-3.5 pr-9 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                            class="w-full pl-3.5 pr-9 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                         <button type="button" onclick="togglePassword('password', 'icon-pass')"
                             class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer">
                             <i id="icon-pass" class="fa-regular fa-eye text-xs"></i>
@@ -130,7 +130,7 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Sandi</label>
                     <div class="relative">
                         <input type="password" id="password_confirmation" name="password_confirmation" placeholder="••••••••"
-                            class="w-full pl-3.5 pr-9 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                            class="w-full pl-3.5 pr-9 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                         <button type="button" onclick="togglePassword('password_confirmation', 'icon-pass-confirm')"
                             class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer">
                             <i id="icon-pass-confirm" class="fa-regular fa-eye text-xs"></i>

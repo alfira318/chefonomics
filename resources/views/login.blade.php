@@ -76,7 +76,7 @@
                 <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">@</span>
                     <input type="text" name="username" value="{{ old('username') }}" placeholder="Masukkan username Anda" required
-                        class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                        class="w-full pl-9 pr-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('username') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                 </div>
                 @error('username') 
                     <span class="text-[11px] text-rose-600 mt-1.5 flex items-center gap-1 font-medium">
@@ -90,7 +90,7 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
                 <div class="relative">
                     <input type="password" id="password" name="password" placeholder="••••••••" required
-                        class="w-full pl-3.5 pr-9 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all">
+                        class="w-full pl-3.5 pr-9 py-2.5 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white transition-all border {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70' }}">
                     <button type="button" onclick="togglePassword('password', 'icon-pass')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none cursor-pointer transition">
                         <i id="icon-pass" class="fa-regular fa-eye text-xs"></i>
                     </button>

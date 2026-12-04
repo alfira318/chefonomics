@@ -65,23 +65,22 @@ class AuthController extends Controller
     {
         $request->validate([
             'name'     => 'required|string|max:255',
-            'username' => 'required|string|min:4|max:15|unique:users,username',
-            'email'    => 'required|email|unique:users,email',
+            'username' => 'required|string|max:255|unique:users,username',
+            'email'    => 'required|email|max:255|unique:users,email',
             'phone'    => 'nullable|numeric',
-            'password' => 'required|string|min:8|max:15|confirmed',
+            'password' => 'required|string|confirmed',
         ], [
             'name.required'      => 'Nama lengkap wajib diisi!',
+            'name.max'           => 'Nama lengkap terlalu panjang!',
             'username.required'  => 'Username wajib diisi!',
-            'username.min'       => 'Username minimal 4 karakter!',
-            'username.max'       => 'Username maksimal 15 karakter!',
+            'username.max'       => 'Username terlalu panjang!',
             'username.unique'    => 'Username ini sudah digunakan!',
             'email.required'     => 'Alamat email wajib diisi!',
             'email.email'        => 'Format email tidak valid!',
+            'email.max'          => 'Alamat email terlalu panjang!',
             'email.unique'       => 'Email ini sudah terdaftar!',
             'phone.numeric'      => 'Nomor telepon harus berupa angka!',
             'password.required'  => 'Kata sandi wajib diisi!',
-            'password.min'       => 'Kata sandi minimal 8 karakter!',
-            'password.max'       => 'Kata sandi maksimal 15 karakter!',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok!',
         ]);
 

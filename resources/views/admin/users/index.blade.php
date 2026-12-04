@@ -317,6 +317,11 @@
         <!-- Form Tambah -->
         <form action="{{ route('admin.users.store') }}" method="POST" class="p-6 space-y-4 text-xs">
             @csrf
+            <input type="hidden" name="_form_type" value="create_user">
+            @php
+                $isCreateUserOld = old('_form_type') === 'create_user';
+                $oldCreateRole = $isCreateUserOld ? old('role', 'guru') : 'guru';
+            @endphp
 
             <!-- Role Selection: Hanya Guru dan Admin -->
             <div>
@@ -325,18 +330,19 @@
                 </label>
                 <div class="grid grid-cols-2 gap-3">
                     <label class="border border-gray-200 rounded-xl p-3 flex flex-col items-center gap-1.5 cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/30 transition has-checked:border-emerald-600 has-checked:bg-emerald-50 has-checked:text-emerald-900">
-                        <input type="radio" name="role" value="guru" class="sr-only" checked>
+                        <input type="radio" name="role" value="guru" class="sr-only" {{ $oldCreateRole === 'guru' ? 'checked' : '' }}>
                         <i class="fa-solid fa-chalkboard-user text-xl text-emerald-700"></i>
                         <span class="font-bold text-xs">Guru Pengajar</span>
                         <span class="text-[9px] text-gray-400 text-center">Verifikator HPP & Resep</span>
                     </label>
                     <label class="border border-gray-200 rounded-xl p-3 flex flex-col items-center gap-1.5 cursor-pointer hover:border-purple-500 hover:bg-purple-50/30 transition has-checked:border-purple-600 has-checked:bg-purple-50 has-checked:text-purple-900">
-                        <input type="radio" name="role" value="admin" class="sr-only">
+                        <input type="radio" name="role" value="admin" class="sr-only" {{ $oldCreateRole === 'admin' ? 'checked' : '' }}>
                         <i class="fa-solid fa-user-shield text-xl text-purple-700"></i>
                         <span class="font-bold text-xs">Administrator</span>
                         <span class="text-[9px] text-gray-400 text-center">Akses Penuh Sistem</span>
                     </label>
                 </div>
+                @if($isCreateUserOld) @error('role') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Nama Lengkap -->
@@ -347,10 +353,12 @@
                 <input 
                     type="text" 
                     name="name" 
+                    value="{{ $isCreateUserOld ? old('name') : '' }}"
                     placeholder="Contoh: Maurida Pebriani, S.Pd." 
                     required 
-                    class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateUserOld && $errors->has('name') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                 />
+                @if($isCreateUserOld) @error('name') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Email -->
@@ -361,10 +369,12 @@
                 <input 
                     type="email" 
                     name="email" 
+                    value="{{ $isCreateUserOld ? old('email') : '' }}"
                     placeholder="Contoh: mauridapebriani@smkwikrama.sch.id" 
                     required 
-                    class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateUserOld && $errors->has('email') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                 />
+                @if($isCreateUserOld) @error('email') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Username & Nomor Telepon (2 Kolom) -->
@@ -376,9 +386,11 @@
                     <input 
                         type="text" 
                         name="username" 
+                        value="{{ $isCreateUserOld ? old('username') : '' }}"
                         placeholder="Otomatis dari email jika kosong" 
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateUserOld && $errors->has('username') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
+                    @if($isCreateUserOld) @error('username') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -387,9 +399,11 @@
                     <input 
                         type="text" 
                         name="phone" 
+                        value="{{ $isCreateUserOld ? old('phone') : '' }}"
                         placeholder="0812xxxxxxxx" 
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateUserOld && $errors->has('phone') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
+                    @if($isCreateUserOld) @error('phone') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
@@ -405,12 +419,13 @@
                         name="password" 
                         placeholder="Minimal 6 karakter" 
                         required 
-                        class="w-full pl-3.5 pr-9 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        class="w-full pl-3.5 pr-9 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isCreateUserOld && $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
                     <button type="button" onclick="togglePass('create_password', 'create_pass_icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
                         <i id="create_pass_icon" class="fa-regular fa-eye text-xs"></i>
                     </button>
                 </div>
+                @if($isCreateUserOld) @error('password') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Footer Action -->
@@ -451,19 +466,24 @@
         </div>
 
         <!-- Form Edit -->
-        <form id="editForm" method="POST" class="p-6 space-y-4 text-xs">
+        <form id="editForm" action="{{ old('_form_type') === 'edit_user' ? old('_edit_action') : '' }}" method="POST" class="p-6 space-y-4 text-xs">
             @csrf
             @method('PUT')
+            <input type="hidden" name="_form_type" value="edit_user">
+            <input type="hidden" name="_edit_action" id="edit_action_input" value="{{ old('_edit_action') }}">
+            @php $isEditUserOld = old('_form_type') === 'edit_user'; @endphp
 
             <!-- Role Selection: Hanya Guru dan Admin -->
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">
                     Role / Peran Pengguna <span class="text-red-500">*</span>
                 </label>
-                <select id="edit_role" name="role" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition">
-                    <option value="guru">Guru Pengajar</option>
-                    <option value="admin">Administrator</option>
+                <select id="edit_role" name="role" required class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditUserOld && $errors->has('role') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}">
+                    <option value="guru" {{ $isEditUserOld && old('role') === 'guru' ? 'selected' : '' }}>Guru Pengajar</option>
+                    <option value="admin" {{ $isEditUserOld && old('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
                 </select>
+                <input type="hidden" id="edit_role_hidden" name="role" value="" disabled>
+                @if($isEditUserOld) @error('role') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 <p id="edit_role_hint" class="text-[10px] text-amber-600 mt-1 hidden"></p>
             </div>
 
@@ -476,9 +496,11 @@
                     type="text" 
                     id="edit_name"
                     name="name" 
+                    value="{{ $isEditUserOld ? old('name') : '' }}"
                     required 
-                    class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditUserOld && $errors->has('name') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                 />
+                @if($isEditUserOld) @error('name') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Email -->
@@ -490,9 +512,11 @@
                     type="email" 
                     id="edit_email"
                     name="email" 
+                    value="{{ $isEditUserOld ? old('email') : '' }}"
                     required 
-                    class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditUserOld && $errors->has('email') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                 />
+                @if($isEditUserOld) @error('email') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Username & Telepon -->
@@ -505,8 +529,10 @@
                         type="text" 
                         id="edit_username"
                         name="username" 
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        value="{{ $isEditUserOld ? old('username') : '' }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditUserOld && $errors->has('username') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
+                    @if($isEditUserOld) @error('username') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -516,8 +542,10 @@
                         type="text" 
                         id="edit_phone"
                         name="phone" 
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        value="{{ $isEditUserOld ? old('phone') : '' }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditUserOld && $errors->has('phone') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
+                    @if($isEditUserOld) @error('phone') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
                 </div>
             </div>
 
@@ -532,12 +560,13 @@
                         id="edit_password" 
                         name="password" 
                         placeholder="••••••••" 
-                        class="w-full pl-3.5 pr-9 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition"
+                        class="w-full pl-3.5 pr-9 py-2.5 rounded-xl text-xs text-slate-800 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#1E372C] transition border {{ $isEditUserOld && $errors->has('password') ? 'border-rose-400 bg-rose-50/40' : 'border-gray-200 bg-gray-50' }}"
                     />
                     <button type="button" onclick="togglePass('edit_password', 'edit_pass_icon')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
                         <i id="edit_pass_icon" class="fa-regular fa-eye text-xs"></i>
                     </button>
                 </div>
+                @if($isEditUserOld) @error('password') <span class="text-[10px] text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror @endif
             </div>
 
             <!-- Footer Action -->
@@ -612,26 +641,37 @@
         document.getElementById('edit_password').value = '';
         
         const roleSelect = document.getElementById('edit_role');
+        const roleHidden = document.getElementById('edit_role_hidden');
         const roleHint = document.getElementById('edit_role_hint');
 
         if (roleSelect) {
-            roleSelect.value = (user.role || 'guru').toLowerCase();
+            const roleVal = (user.role || 'guru').toLowerCase();
+            roleSelect.value = roleVal;
             
             // Pengamanan: Jika user ID 1 atau user yang sedang login, kunci perubahan role
             if (user.id === 1 || user.id === currentAuthId) {
                 roleSelect.setAttribute('disabled', 'disabled');
+                if (roleHidden) {
+                    roleHidden.removeAttribute('disabled');
+                    roleHidden.value = roleVal;
+                }
                 roleHint.innerText = user.id === 1 
                     ? 'Role Administrator Utama (ID 1) dilindungi dan tidak dapat diubah.' 
                     : 'Anda tidak dapat mengubah role akun Anda sendiri yang sedang aktif.';
                 roleHint.classList.remove('hidden');
             } else {
                 roleSelect.removeAttribute('disabled');
+                if (roleHidden) {
+                    roleHidden.setAttribute('disabled', 'disabled');
+                }
                 roleHint.classList.add('hidden');
             }
         }
 
         const editForm = document.getElementById('editForm');
-        editForm.action = `/admin/users/${user.id}`;
+        const actionUrl = `/admin/users/${user.id}`;
+        editForm.action = actionUrl;
+        document.getElementById('edit_action_input').value = actionUrl;
 
         document.getElementById('editModal').classList.remove('hidden');
     }
@@ -676,5 +716,16 @@
             closeDeleteModal();
         }
     });
+
+    @if(($errors->any() || session('error')) && old('_form_type'))
+        document.addEventListener('DOMContentLoaded', function() {
+            const formType = @json(old('_form_type'));
+            if (formType === 'create_user') {
+                openCreateModal();
+            } else if (formType === 'edit_user') {
+                document.getElementById('editModal')?.classList.remove('hidden');
+            }
+        });
+    @endif
 </script>
 @endpush
